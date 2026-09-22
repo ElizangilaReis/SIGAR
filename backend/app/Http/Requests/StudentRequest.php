@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StudentRequest extends FormRequest
 {
@@ -14,7 +15,6 @@ class StudentRequest extends FormRequest
     public function rules(): array
     {
         $student = $this->route('student');
-
         $userId = $student?->user_id;
 
         return [
@@ -25,19 +25,56 @@ class StudentRequest extends FormRequest
             |--------------------------------------------------------------------------
             */
 
-            'name' => 'required|string|max:255',
+            'name' => [
+                'required',
+                'string',
+                'max:150',
+                'regex:/^[\p{L}\s\'-]+$/u',
+            ],
 
-            'email' => 'required|email|unique:users,email,' . $userId,
+            'email' => [
+                'required',
+                'email:rfc',
+                Rule::unique('users', 'email')
+                    ->ignore($userId),
+            ],
 
-            'bi' => 'required|string|max:20|unique:users,bi,' . $userId,
+            'bi' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('users', 'bi')
+                    ->ignore($userId),
+            ],
 
-            'phone' => 'nullable|string|max:20',
+            'phone' => [
+                'required',
+                'string',
+                'regex:/^[0-9]+$/',
+                'min:9',
+                'max:15',
+            ],
 
-            'birth_date' => 'nullable|date',
+            'birth_date' => [
+                'required',
+                'date',
+                'before_or_equal:' . now()
+                    ->subYears(18)
+                    ->format('Y-m-d'),
+                'after_or_equal:' . now()
+                    ->subYears(80)
+                    ->format('Y-m-d'),
+            ],
 
-            'gender' => 'nullable|in:Masculino,Feminino',
+            'gender' => [
+                'required',
+                'in:Masculino,Feminino',
+            ],
 
-            'status' => 'required|in:Activo,Inactivo',
+            'status' => [
+                'required',
+                'in:Activo,Inactivo',
+            ],
 
             /*
             |--------------------------------------------------------------------------
@@ -45,10 +82,14 @@ class StudentRequest extends FormRequest
             |--------------------------------------------------------------------------
             */
 
-            'student_number' => 'nullable',
-            
-            'course_id' => 'required|exists:courses,id',
+            'student_number' => [
+                'nullable',
+            ],
 
+            'course_id' => [
+                'required',
+                'exists:courses,id',
+            ],
         ];
     }
 
@@ -56,26 +97,68 @@ class StudentRequest extends FormRequest
     {
         return [
 
-            'name.required' => 'O nome é obrigatório.',
+            'name.required' =>
+                'O nome é obrigatório.',
 
-            'email.required' => 'O email é obrigatório.',
+            'name.regex' =>
+                'O nome contém caracteres inválidos.',
 
-            'email.email' => 'O email é inválido.',
+            'email.required' =>
+                'O email é obrigatório.',
 
-            'email.unique' => 'Já existe um utilizador com este email.',
+            'email.email' =>
+                'O email introduzido não é válido.',
 
-            'bi.required' => 'O BI é obrigatório.',
+            'email.unique' =>
+                'Este email já está registado no sistema.',
 
-            'bi.unique' => 'Já existe um utilizador com este BI.',
+            'bi.required' =>
+                'O BI é obrigatório.',
 
-            'student_number.required' => 'O número de estudante é obrigatório.',
+            'bi.unique' =>
+                'Este BI já está registado no sistema.',
 
-            'student_number.unique' => 'Já existe um estudante com este número.',
+            'phone.required' =>
+                'O número de telefone é obrigatório.',
 
-            'course_id.required' => 'O curso é obrigatório.',
+            'phone.regex' =>
+                'O telefone deve conter apenas números.',
 
-            'course_id.exists' => 'O curso seleccionado é inválido.',
+            'phone.min' =>
+                'O telefone deve ter pelo menos 9 dígitos.',
 
+            'phone.max' =>
+                'O telefone não pode ter mais de 15 dígitos.',
+
+            'birth_date.required' =>
+                'A data de nascimento é obrigatória.',
+
+            'birth_date.date' =>
+                'A data de nascimento introduzida não é válida.',
+
+            'birth_date.before_or_equal' =>
+                'A pessoa deve ter pelo menos 18 anos.',
+
+            'birth_date.after_or_equal' =>
+                'A pessoa não pode ter mais de 80 anos.',
+
+            'gender.required' =>
+                'O sexo é obrigatório.',
+
+            'gender.in' =>
+                'O sexo seleccionado não é válido.',
+
+            'status.required' =>
+                'O estado é obrigatório.',
+
+            'status.in' =>
+                'O estado seleccionado não é válido.',
+
+            'course_id.required' =>
+                'O curso é obrigatório.',
+
+            'course_id.exists' =>
+                'O curso seleccionado é inválido.',
         ];
     }
 }

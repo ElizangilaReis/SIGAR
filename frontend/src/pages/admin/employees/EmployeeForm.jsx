@@ -6,7 +6,6 @@ import Select from "../../../components/common/Select/Select";
 import Button from "../../../components/common/Button/Button";
 
 export default function EmployeeForm({
-
     open,
     onClose,
     onSubmit,
@@ -14,11 +13,9 @@ export default function EmployeeForm({
     loading = false,
     departments = [],
     positions = []
-
 }) {
 
     const [form, setForm] = useState({
-
         name: "",
         email: "",
         bi: "",
@@ -28,10 +25,60 @@ export default function EmployeeForm({
         department_id: "",
         position_id: "",
         status: "Activo"
-
     });
 
     const [systemMessage, setSystemMessage] = useState("");
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Data mínima e máxima permitidas
+    |--------------------------------------------------------------------------
+    | O funcionário deve ter entre 18 e 80 anos.
+    */
+
+    const { minBirthDate, maxBirthDate } = useMemo(() => {
+
+        const today = new Date();
+
+        const maxDate = new Date(today);
+        maxDate.setFullYear(
+            maxDate.getFullYear() - 18
+        );
+
+        const minDate = new Date(today);
+        minDate.setFullYear(
+            minDate.getFullYear() - 80
+        );
+
+        const formatDate = (date) => {
+
+            const year = date.getFullYear();
+
+            const month = String(
+                date.getMonth() + 1
+            ).padStart(2, "0");
+
+            const day = String(
+                date.getDate()
+            ).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        };
+
+        return {
+            minBirthDate: formatDate(minDate),
+            maxBirthDate: formatDate(maxDate)
+        };
+
+    }, []);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Inicialização do formulário
+    |--------------------------------------------------------------------------
+    */
 
     useEffect(() => {
 
@@ -39,33 +86,41 @@ export default function EmployeeForm({
 
             setForm({
 
-                name: employee.user?.name || "",
+                name:
+                    employee.user?.name || "",
 
-                email: employee.user?.email || "",
+                email:
+                    employee.user?.email || "",
 
-                bi: employee.user?.bi || "",
+                bi:
+                    employee.user?.bi || "",
 
-                phone: employee.user?.phone || "",
+                phone:
+                    employee.user?.phone || "",
 
                 birth_date:
-                    employee.user?.birth_date?.substring(0, 10) || "",
+                    employee.user?.birth_date
+                        ?.substring(0, 10) || "",
 
-                gender: employee.user?.gender || "",
+                gender:
+                    employee.user?.gender || "",
 
                 department_id:
-                    employee.department?.id?.toString() || "",
+                    employee.department?.id
+                        ?.toString() || "",
 
                 position_id:
-                    employee.position?.id?.toString() || "",
+                    employee.position?.id
+                        ?.toString() || "",
 
-                status: employee.user?.status || "Activo"
+                status:
+                    employee.user?.status || "Activo"
 
             });
 
         } else {
 
             setForm({
-
                 name: "",
                 email: "",
                 bi: "",
@@ -75,7 +130,6 @@ export default function EmployeeForm({
                 department_id: "",
                 position_id: "",
                 status: "Activo"
-
             });
 
         }
@@ -85,240 +139,301 @@ export default function EmployeeForm({
     }, [employee, open]);
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Alteração dos campos
+    |--------------------------------------------------------------------------
+    */
+
     function handleChange(e) {
 
         const { name, value } = e.target;
 
         setSystemMessage("");
 
-        if (name === "department_id") {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Nome
+        |--------------------------------------------------------------------------
+        */
+
+        if (name === "name") {
+
+            const onlyLetters =
+                value.replace(
+                    /[^\p{L}\s'-]/gu,
+                    ""
+                );
 
             setForm(prev => ({
-
                 ...prev,
-
-                department_id: value,
-
-                position_id: ""
-
+                name: onlyLetters
             }));
 
             return;
-
         }
-
-        setForm(prev => ({
-
-            ...prev,
-
-            [name]: value
-
-        }));
-
-    }
-
-
-    function getSystemMessage(error) {
-
-        const response = error?.response?.data;
-
-        const errors = response?.errors;
 
 
         /*
         |--------------------------------------------------------------------------
-        | ERROS DE VALIDAÇÃO
+        | Telefone
         |--------------------------------------------------------------------------
         */
+
+        if (name === "phone") {
+
+            const onlyNumbers =
+                value
+                    .replace(/\D/g, "")
+                    .slice(0, 15);
+
+            setForm(prev => ({
+                ...prev,
+                phone: onlyNumbers
+            }));
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Departamento
+        |--------------------------------------------------------------------------
+        */
+
+        if (name === "department_id") {
+
+            setForm(prev => ({
+                ...prev,
+                department_id: value,
+                position_id: ""
+            }));
+
+            return;
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Outros campos
+        |--------------------------------------------------------------------------
+        */
+
+        setForm(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validação
+    |--------------------------------------------------------------------------
+    */
+
+    function validateForm() {
+
+        const nameRegex =
+            /^[\p{L}\s'-]+$/u;
+
+        const emailRegex =
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+        if (!form.name.trim()) {
+
+            return "O nome é obrigatório.";
+        }
+
+        if (!nameRegex.test(form.name.trim())) {
+
+            return "O nome introduzido não é válido.";
+        }
+
+
+        if (!form.email.trim()) {
+
+            return "O email é obrigatório.";
+        }
+
+        if (!emailRegex.test(form.email.trim())) {
+
+            return "Introduza um endereço de email válido.";
+        }
+
+
+        if (!form.bi.trim()) {
+
+            return "O BI é obrigatório.";
+        }
+
+
+        if (!form.phone.trim()) {
+
+            return "O número de telefone é obrigatório.";
+        }
+
+        if (!/^\d+$/.test(form.phone)) {
+
+            return "O telefone deve conter apenas números.";
+        }
+
+        if (
+            form.phone.length < 9 ||
+            form.phone.length > 15
+        ) {
+
+            return "O telefone deve ter entre 9 e 15 dígitos.";
+        }
+
+
+        if (!form.birth_date) {
+
+            return "A data de nascimento é obrigatória.";
+        }
+
+
+        if (
+            form.birth_date < minBirthDate ||
+            form.birth_date > maxBirthDate
+        ) {
+
+            return "O funcionário deve ter entre 18 e 80 anos.";
+        }
+
+
+        if (!form.gender) {
+
+            return "Seleccione o sexo.";
+        }
+
+
+        if (!form.department_id) {
+
+            return "Seleccione o departamento.";
+        }
+
+
+        if (!form.position_id) {
+
+            return "Seleccione o cargo.";
+        }
+
+
+        if (!form.status) {
+
+            return "Seleccione o estado.";
+        }
+
+
+        return null;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mensagens provenientes da API
+    |--------------------------------------------------------------------------
+    */
+
+    function getSystemMessage(error) {
+
+        const response =
+            error?.response?.data;
+
+        const errors =
+            response?.errors;
+
 
         if (errors) {
 
             if (errors.bi) {
 
                 return "Este BI já está registado no sistema.";
-
             }
 
             if (errors.email) {
 
                 return "Este email já está registado no sistema.";
-
             }
 
             if (errors.phone) {
 
-                return "Este número de telefone já está registado no sistema.";
-
+                return "Este número de telefone não é válido ou já está registado no sistema.";
             }
 
             if (errors.name) {
 
                 return "O nome introduzido não é válido.";
-
             }
 
             if (errors.birth_date) {
 
-                return "A data de nascimento introduzida não é válida.";
-
+                return errors.birth_date[0] ||
+                    "A idade do funcionário deve estar entre 18 e 80 anos.";
             }
 
             if (errors.gender) {
 
-                return "O sexo selecionado não é válido.";
-
+                return "O sexo seleccionado não é válido.";
             }
 
             if (errors.department_id) {
 
-                return "O departamento selecionado não é válido.";
-
+                return "O departamento seleccionado não é válido.";
             }
 
             if (errors.position_id) {
 
-                return "O cargo selecionado não é válido.";
-
+                return "O cargo seleccionado não é válido.";
             }
 
             if (errors.status) {
 
-                return "O estado selecionado não é válido.";
-
+                return "O estado seleccionado não é válido.";
             }
-
         }
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | MENSAGEM DEVOLVIDA PELO SISTEMA
-        |--------------------------------------------------------------------------
-        */
+        if (response?.message) {
 
-        const message = response?.message;
-
-
-        if (message) {
-
-            const text = String(message).toLowerCase();
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | BI
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                text.includes("bi") &&
-                (
-                    text.includes("exist") ||
-                    text.includes("taken") ||
-                    text.includes("already")
-                )
-            ) {
-
-                return "Este BI já está registado no sistema.";
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | EMAIL
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                text.includes("email") &&
-                (
-                    text.includes("exist") ||
-                    text.includes("taken") ||
-                    text.includes("already")
-                )
-            ) {
-
-                return "Este email já está registado no sistema.";
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | TELEFONE
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                (
-                    text.includes("phone") ||
-                    text.includes("telefone")
-                ) &&
-                (
-                    text.includes("exist") ||
-                    text.includes("taken") ||
-                    text.includes("already")
-                )
-            ) {
-
-                return "Este número de telefone já está registado no sistema.";
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | MENSAGENS CONHECIDAS EM INGLÊS
-            |--------------------------------------------------------------------------
-            */
-
-            if (text.includes("the email has already been taken")) {
-
-                return "Este email já está registado no sistema.";
-
-            }
-
-            if (text.includes("the bi has already been taken")) {
-
-                return "Este BI já está registado no sistema.";
-
-            }
-
-            if (text.includes("the phone has already been taken")) {
-
-                return "Este número de telefone já está registado no sistema.";
-
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | OUTRAS MENSAGENS
-            |--------------------------------------------------------------------------
-            */
-
-            return message;
-
+            return response.message;
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | ERRO GENÉRICO
-        |--------------------------------------------------------------------------
-        */
 
         return "Não foi possível guardar os dados do funcionário.";
-
     }
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Submissão
+    |--------------------------------------------------------------------------
+    */
 
     async function handleSubmit(e) {
 
         e.preventDefault();
 
         setSystemMessage("");
+
+
+        const validationMessage =
+            validateForm();
+
+
+        if (validationMessage) {
+
+            setSystemMessage(
+                validationMessage
+            );
+
+            return;
+        }
+
 
         try {
 
@@ -331,15 +446,19 @@ export default function EmployeeForm({
             setSystemMessage(
                 getSystemMessage(error)
             );
-
         }
-
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Departamentos
+    |--------------------------------------------------------------------------
+    */
+
     const departmentOptions = useMemo(() => {
 
-        return departments
+        return [...departments]
 
             .sort((a, b) =>
                 a.name.localeCompare(b.name)
@@ -347,20 +466,31 @@ export default function EmployeeForm({
 
             .map(department => ({
 
-                value: department.id.toString(),
+                value:
+                    department.id.toString(),
 
-                label: department.name
+                label:
+                    department.name
 
             }));
 
     }, [departments]);
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cargos filtrados pelo departamento
+    |--------------------------------------------------------------------------
+    */
+
     const filteredPositions = useMemo(() => {
 
-        if (!form.department_id) return [];
+        if (!form.department_id) {
 
-        return positions
+            return [];
+        }
+
+        return [...positions]
 
             .filter(position => {
 
@@ -377,18 +507,31 @@ export default function EmployeeForm({
                 a.name.localeCompare(b.name)
             );
 
-    }, [positions, form.department_id]);
+    }, [
+        positions,
+        form.department_id
+    ]);
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Opções dos cargos
+    |--------------------------------------------------------------------------
+    */
 
     const positionOptions = useMemo(() => {
 
-        return filteredPositions.map(position => ({
+        return filteredPositions.map(
+            position => ({
 
-            value: position.id.toString(),
+                value:
+                    position.id.toString(),
 
-            label: position.name
+                label:
+                    position.name
 
-        }));
+            })
+        );
 
     }, [filteredPositions]);
 
@@ -418,10 +561,15 @@ export default function EmployeeForm({
                         Cancelar
                     </Button>
 
+
                     <Button
                         onClick={handleSubmit}
                     >
-                        {loading ? "Guardar..." : "Guardar"}
+                        {
+                            loading
+                                ? "Guardar..."
+                                : "Guardar"
+                        }
                     </Button>
 
                 </>
@@ -430,99 +578,168 @@ export default function EmployeeForm({
 
         >
 
-            {systemMessage && (
+            {
+                systemMessage && (
 
-                <div
-                    style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        justifyContent: "space-between",
-                        gap: "12px",
-                        marginBottom: "18px",
-                        padding: "12px 14px",
-                        backgroundColor: "#fef2f2",
-                        border: "1px solid #fecaca",
-                        borderRadius: "8px",
-                        color: "#991b1b",
-                        fontSize: "14px",
-                        lineHeight: "1.4"
-                    }}
-                    role="alert"
-                >
+                    <div
 
-                    <span>
-                        {systemMessage}
-                    </span>
-
-                    <button
-                        type="button"
-                        onClick={() => setSystemMessage("")}
                         style={{
-                            border: "none",
-                            background: "transparent",
+                            display: "flex",
+                            alignItems: "flex-start",
+                            justifyContent: "space-between",
+                            gap: "12px",
+                            marginBottom: "18px",
+                            padding: "12px 14px",
+                            backgroundColor: "#fef2f2",
+                            border: "1px solid #fecaca",
+                            borderRadius: "8px",
                             color: "#991b1b",
-                            fontSize: "20px",
-                            cursor: "pointer",
-                            padding: "0 4px",
-                            lineHeight: "1"
+                            fontSize: "14px",
+                            lineHeight: "1.4"
                         }}
-                        aria-label="Fechar mensagem"
+
+                        role="alert"
+
                     >
-                        ×
-                    </button>
 
-                </div>
-
-            )}
+                        <span>
+                            {systemMessage}
+                        </span>
 
 
-            <form>
+                        <button
+
+                            type="button"
+
+                            onClick={() =>
+                                setSystemMessage("")
+                            }
+
+                            style={{
+                                border: "none",
+                                background: "transparent",
+                                color: "#991b1b",
+                                fontSize: "20px",
+                                cursor: "pointer",
+                                padding: "0 4px",
+                                lineHeight: "1"
+                            }}
+
+                            aria-label="Fechar mensagem"
+
+                        >
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                )
+            }
+
+
+            <form onSubmit={handleSubmit}>
 
                 <Input
+
                     label="Nome"
+
                     name="name"
+
                     value={form.name}
+
                     onChange={handleChange}
+
                     required
+
                 />
 
+
                 <Input
+
                     label="Email"
+
                     type="email"
+
                     name="email"
+
                     value={form.email}
+
                     onChange={handleChange}
+
                     required
+
                 />
 
+
                 <Input
+
                     label="BI"
+
                     name="bi"
+
                     value={form.bi}
+
                     onChange={handleChange}
+
                     required
+
                 />
 
+
                 <Input
+
                     label="Telefone"
+
+                    type="tel"
+
                     name="phone"
+
                     value={form.phone}
+
                     onChange={handleChange}
+
+                    inputMode="numeric"
+
+                    maxLength={15}
+
+                    required
+
                 />
 
+
                 <Input
+
                     label="Data de Nascimento"
+
                     type="date"
+
                     name="birth_date"
+
                     value={form.birth_date}
+
                     onChange={handleChange}
+
+                    min={minBirthDate}
+
+                    max={maxBirthDate}
+
+                    required
+
                 />
+
 
                 <Select
+
                     label="Sexo"
+
                     name="gender"
+
                     value={form.gender}
+
                     onChange={handleChange}
+
                     options={[
 
                         {
@@ -536,33 +753,58 @@ export default function EmployeeForm({
                         }
 
                     ]}
+
                     required
+
                 />
 
+
                 <Select
+
                     label="Departamento"
+
                     name="department_id"
+
                     value={form.department_id}
+
                     onChange={handleChange}
+
                     options={departmentOptions}
+
                     required
+
                 />
 
+
                 <Select
+
                     label="Cargo"
+
                     name="position_id"
+
                     value={form.position_id}
+
                     onChange={handleChange}
+
                     options={positionOptions}
+
                     disabled={!form.department_id}
+
                     required
+
                 />
 
+
                 <Select
+
                     label="Estado"
+
                     name="status"
+
                     value={form.status}
+
                     onChange={handleChange}
+
                     options={[
 
                         {
@@ -576,7 +818,9 @@ export default function EmployeeForm({
                         }
 
                     ]}
+
                     required
+
                 />
 
             </form>
@@ -584,5 +828,4 @@ export default function EmployeeForm({
         </Modal>
 
     );
-
 }

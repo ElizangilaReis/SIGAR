@@ -17,29 +17,32 @@ import StudentForm from "./StudentForm";
 export default function Students() {
 
     const [students, setStudents] = useState([]);
-
     const [faculties, setFaculties] = useState([]);
-
     const [courses, setCourses] = useState([]);
 
     const [loading, setLoading] = useState(false);
 
     const [openForm, setOpenForm] = useState(false);
-
     const [selectedStudent, setSelectedStudent] = useState(null);
 
     const [search, setSearch] = useState("");
-
     const [page, setPage] = useState(1);
 
     const [confirmOpen, setConfirmOpen] = useState(false);
-
     const [studentSelected, setStudentSelected] = useState(null);
-
     const [studentAction, setStudentAction] = useState("");
+
+    const [systemMessage, setSystemMessage] = useState("");
+    const [messageType, setMessageType] = useState("success");
 
     const perPage = 10;
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Carregar dados
+    |--------------------------------------------------------------------------
+    */
 
     useEffect(() => {
 
@@ -48,6 +51,28 @@ export default function Students() {
     }, []);
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Mensagem do sistema
+    |--------------------------------------------------------------------------
+    */
+
+    function showMessage(
+        message,
+        type = "success"
+    ) {
+
+        setSystemMessage(message);
+        setMessageType(type);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Carregar dados
+    |--------------------------------------------------------------------------
+    */
+
     async function loadData() {
 
         try {
@@ -55,19 +80,13 @@ export default function Students() {
             setLoading(true);
 
             const [
-
-                students,
-
-                faculties,
-
-                courses
-
+                studentsResponse,
+                facultiesResponse,
+                coursesResponse
             ] = await Promise.all([
 
                 studentService.getAll(),
-
                 facultyService.getAll(),
-
                 courseService.getAll()
 
             ]);
@@ -75,33 +94,108 @@ export default function Students() {
 
             setStudents(
 
-                Array.isArray(students)
+                Array.isArray(studentsResponse)
 
-                    ? students
+                    ? studentsResponse
 
-                    : students?.data?.data || students?.data || []
+                    : studentsResponse?.data?.data ||
+                      studentsResponse?.data ||
+                      []
 
             );
 
 
             setFaculties(
 
-                Array.isArray(faculties)
+                Array.isArray(facultiesResponse)
 
-                    ? faculties
+                    ? facultiesResponse
 
-                    : faculties?.data?.data || faculties?.data || []
+                    : facultiesResponse?.data?.data ||
+                      facultiesResponse?.data ||
+                      []
 
             );
 
 
             setCourses(
 
-                Array.isArray(courses)
+                Array.isArray(coursesResponse)
 
-                    ? courses
+                    ? coursesResponse
 
-                    : courses?.data?.data || courses?.data || []
+                    : coursesResponse?.data?.data ||
+                      coursesResponse?.data ||
+                      []
+
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            showMessage(
+                "Não foi possível carregar os dados dos estudantes.",
+                "error"
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Guardar estudante
+    |--------------------------------------------------------------------------
+    */
+
+    async function handleSave(data) {
+
+        const isEditing =
+            Boolean(selectedStudent);
+
+
+        try {
+
+            setLoading(true);
+
+            setSystemMessage("");
+
+
+            if (isEditing) {
+
+                await studentService.update(
+                    selectedStudent.id,
+                    data
+                );
+
+            } else {
+
+                await studentService.create(data);
+
+            }
+
+
+            await loadData();
+
+
+            setOpenForm(false);
+            setSelectedStudent(null);
+
+
+            showMessage(
+
+                isEditing
+
+                    ? "Dados do estudante actualizados com sucesso."
+
+                    : "Estudante criado com sucesso.",
+
+                "success"
 
             );
 
@@ -110,71 +204,110 @@ export default function Students() {
 
             console.error(error);
 
-            alert("Erro ao carregar os dados.");
+            const response =
+                error?.response?.data;
+
+            const errors =
+                response?.errors;
+
+
+            if (errors?.bi) {
+
+                showMessage(
+                    "Este BI já está registado no sistema.",
+                    "error"
+                );
+
+            } else if (errors?.email) {
+
+                showMessage(
+                    "Este email já está registado no sistema.",
+                    "error"
+                );
+
+            } else if (errors?.phone) {
+
+                showMessage(
+                    "O número de telefone introduzido não é válido.",
+                    "error"
+                );
+
+            } else if (errors?.birth_date) {
+
+                showMessage(
+                    errors.birth_date[0] ||
+                    "A idade deve estar entre 18 e 80 anos.",
+                    "error"
+                );
+
+            } else if (errors?.name) {
+
+                showMessage(
+                    "O nome introduzido não é válido.",
+                    "error"
+                );
+
+            } else if (errors?.course_id) {
+
+                showMessage(
+                    "O curso seleccionado é inválido.",
+                    "error"
+                );
+
+            } else if (response?.message) {
+
+                showMessage(
+                    response.message,
+                    "error"
+                );
+
+            } else {
+
+                showMessage(
+                    "Não foi possível guardar os dados do estudante.",
+                    "error"
+                );
+            }
 
         } finally {
 
             setLoading(false);
 
         }
-
     }
 
 
-    async function handleSave(data) {
-
-    try {
-
-        setLoading(true);
-
-        if (selectedStudent) {
-
-            await studentService.update(
-                selectedStudent.id,
-                data
-            );
-
-        } else {
-
-            await studentService.create(data);
-
-        }
-
-        await loadData();
-
-        setOpenForm(false);
-
-        setSelectedStudent(null);
-
-    } catch (error) {
-
-        console.error(error);
-
-        throw error;
-
-    } finally {
-
-        setLoading(false);
-
-    }
-
-}
-
+    /*
+    |--------------------------------------------------------------------------
+    | Activar / desactivar estudante
+    |--------------------------------------------------------------------------
+    */
 
     async function handleStatus() {
+
+        if (!studentSelected) {
+
+            return;
+        }
+
+
+        const action =
+            studentAction;
+
 
         try {
 
             setLoading(true);
 
+            setSystemMessage("");
+
+
             await studentService.changeStatus(
 
                 studentSelected.id,
 
-                studentAction === "activar"
-
+                action === "activar"
                     ? "Activo"
-
                     : "Inactivo"
 
             );
@@ -182,78 +315,155 @@ export default function Students() {
 
             await loadData();
 
+
             setConfirmOpen(false);
-
             setStudentSelected(null);
-
             setStudentAction("");
+
+
+            showMessage(
+
+                action === "activar"
+
+                    ? "Estudante activado com sucesso."
+
+                    : "Estudante desactivado com sucesso.",
+
+                "success"
+
+            );
 
 
         } catch (error) {
 
             console.error(error);
 
-            alert("Erro ao actualizar o estado do estudante.");
+            const response =
+                error?.response?.data;
+
+
+            showMessage(
+
+                response?.message ||
+
+                "Não foi possível actualizar o estado do estudante.",
+
+                "error"
+
+            );
 
         } finally {
 
             setLoading(false);
 
         }
-
     }
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pesquisa
+    |--------------------------------------------------------------------------
+    */
+
     const filteredStudents = useMemo(() => {
+
+        const searchValue =
+            search.toLowerCase();
+
 
         return students.filter(student =>
 
             student.user?.name
-
                 ?.toLowerCase()
+                .includes(searchValue)
 
-                .includes(search.toLowerCase())
+            ||
+
+            student.user?.email
+                ?.toLowerCase()
+                .includes(searchValue)
+
+            ||
+
+            student.user?.bi
+                ?.toLowerCase()
+                .includes(searchValue)
 
             ||
 
             student.student_number
-
                 ?.toLowerCase()
+                .includes(searchValue)
 
-                .includes(search.toLowerCase())
+            ||
+
+            student.course?.name
+                ?.toLowerCase()
+                .includes(searchValue)
+
+            ||
+
+            student.course?.faculty?.name
+                ?.toLowerCase()
+                .includes(searchValue)
 
         );
 
-    }, [students, search]);
+    }, [
+        students,
+        search
+    ]);
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Resetar página ao pesquisar
+    |--------------------------------------------------------------------------
+    */
+
+    useEffect(() => {
+
+        setPage(1);
+
+    }, [search]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Paginação
+    |--------------------------------------------------------------------------
+    */
 
     const totalPages = Math.ceil(
-
-        filteredStudents.length / perPage
-
+        filteredStudents.length /
+        perPage
     );
 
 
     const paginatedStudents = useMemo(() => {
 
-        const start = (page - 1) * perPage;
+        const start =
+            (page - 1) *
+            perPage;
+
 
         return filteredStudents.slice(
-
             start,
-
             start + perPage
-
         );
 
     }, [
-
         filteredStudents,
-
         page
-
     ]);
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Interface
+    |--------------------------------------------------------------------------
+    */
 
     return (
 
@@ -269,6 +479,8 @@ export default function Students() {
 
                 onButtonClick={() => {
 
+                    setSystemMessage("");
+
                     setSelectedStudent(null);
 
                     setOpenForm(true);
@@ -278,19 +490,80 @@ export default function Students() {
             />
 
 
+            {
+                systemMessage && (
+
+                    <div
+                        style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            justifyContent: "space-between",
+                            gap: "12px",
+                            marginBottom: "18px",
+                            padding: "12px 14px",
+                            backgroundColor:
+                                messageType === "success"
+                                    ? "#f0fdf4"
+                                    : "#fef2f2",
+                            border:
+                                messageType === "success"
+                                    ? "1px solid #bbf7d0"
+                                    : "1px solid #fecaca",
+                            borderRadius: "8px",
+                            color:
+                                messageType === "success"
+                                    ? "#166534"
+                                    : "#991b1b",
+                            fontSize: "14px",
+                            lineHeight: "1.4"
+                        }}
+                        role="alert"
+                    >
+
+                        <span>
+                            {systemMessage}
+                        </span>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setSystemMessage("")
+                            }
+                            style={{
+                                border: "none",
+                                background: "transparent",
+                                color:
+                                    messageType === "success"
+                                        ? "#166534"
+                                        : "#991b1b",
+                                fontSize: "20px",
+                                cursor: "pointer",
+                                padding: "0 4px",
+                                lineHeight: "1"
+                            }}
+                            aria-label="Fechar mensagem"
+                        >
+                            ×
+                        </button>
+
+                    </div>
+                )
+            }
+
+
             <SearchBar
-
                 value={search}
+                onChange={(value) => {
 
-                onChange={setSearch}
+                    setSearch(value);
+                    setPage(1);
 
+                }}
                 placeholder="Pesquisar estudante..."
-
             />
 
 
             {
-
                 loading ? (
 
                     <Loading />
@@ -300,198 +573,185 @@ export default function Students() {
                     <Table
 
                         columns={[
-
                             "Nº",
-
                             "Nome",
-
                             "Email",
-
                             "Faculdade",
-
                             "Curso",
-
                             "Estado",
-
                             "Acções"
-
                         ]}
 
                     >
 
                         {
-
                             paginatedStudents.length === 0 ? (
 
                                 <tr>
 
                                     <td
-
                                         colSpan={7}
-
                                         style={{
-
                                             textAlign: "center",
-
                                             padding: "30px"
-
                                         }}
-
                                     >
-
                                         Nenhum estudante encontrado.
-
                                     </td>
 
                                 </tr>
 
                             ) : (
 
-                                paginatedStudents.map((student) => (
+                                paginatedStudents.map(
+                                    student => (
 
-                                    <tr key={student.id}>
+                                        <tr
+                                            key={student.id}
+                                        >
 
-                                        <td>
+                                            <td>
+                                                {
+                                                    student.student_number
+                                                }
+                                            </td>
 
-                                            {student.student_number}
+                                            <td>
+                                                {
+                                                    student.user?.name
+                                                }
+                                            </td>
 
-                                        </td>
+                                            <td>
+                                                {
+                                                    student.user?.email
+                                                }
+                                            </td>
 
-                                        <td>
+                                            <td>
+                                                {
+                                                    student.course?.faculty
+                                                        ?.abbreviation ||
+                                                    student.course?.faculty
+                                                        ?.name
+                                                }
+                                            </td>
 
-                                            {student.user?.name}
+                                            <td>
+                                                {
+                                                    student.course?.name
+                                                }
+                                            </td>
 
-                                        </td>
+                                            <td>
+                                                {
+                                                    student.user?.status
+                                                }
+                                            </td>
 
-                                        <td>
+                                            <td>
 
-                                            {student.user?.email}
-
-                                        </td>
-
-                                        <td>
-
-                                            {
-
-                                                student.course?.faculty?.abbreviation ||
-
-                                                student.course?.faculty?.name
-
-                                            }
-
-                                        </td>
-
-                                        <td>
-
-                                            {student.course?.name}
-
-                                        </td>
-
-                                        <td>
-
-                                            {student.user?.status}
-
-                                        </td>
-
-                                        <td>
-
-                                            <div
-
-                                                style={{
-
-                                                    display: "flex",
-
-                                                    gap: "8px"
-
-                                                }}
-
-                                            >
-
-                                                <Button
-
-                                                    variant="secondary"
-
-                                                    onClick={() => {
-
-                                                        setSelectedStudent(student);
-
-                                                        setOpenForm(true);
-
+                                                <div
+                                                    style={{
+                                                        display: "flex",
+                                                        gap: "8px"
                                                     }}
-
                                                 >
 
-                                                    Editar
+                                                    <Button
+                                                        variant="secondary"
+                                                        onClick={() => {
 
-                                                </Button>
+                                                            setSystemMessage("");
+
+                                                            setSelectedStudent(
+                                                                student
+                                                            );
+
+                                                            setOpenForm(
+                                                                true
+                                                            );
+
+                                                        }}
+                                                    >
+                                                        Editar
+                                                    </Button>
 
 
-                                                {
+                                                    {
+                                                        student.user?.status ===
+                                                        "Activo"
 
-                                                    student.user?.status === "Activo" ? (
+                                                            ? (
 
-                                                        <Button
+                                                                <Button
+                                                                    variant="danger"
+                                                                    onClick={() => {
 
-                                                            variant="danger"
+                                                                        setSystemMessage("");
 
-                                                            onClick={() => {
+                                                                        setStudentAction(
+                                                                            "desactivar"
+                                                                        );
 
-                                                                setStudentAction("desactivar");
+                                                                        setStudentSelected(
+                                                                            student
+                                                                        );
 
-                                                                setStudentSelected(student);
+                                                                        setConfirmOpen(
+                                                                            true
+                                                                        );
 
-                                                                setConfirmOpen(true);
+                                                                    }}
+                                                                >
+                                                                    Desactivar
+                                                                </Button>
 
-                                                            }}
+                                                            )
 
-                                                        >
+                                                            : (
 
-                                                            Desactivar
+                                                                <Button
+                                                                    variant="success"
+                                                                    onClick={() => {
 
-                                                        </Button>
+                                                                        setSystemMessage("");
 
-                                                    ) : (
+                                                                        setStudentAction(
+                                                                            "activar"
+                                                                        );
 
-                                                        <Button
+                                                                        setStudentSelected(
+                                                                            student
+                                                                        );
 
-                                                            variant="success"
+                                                                        setConfirmOpen(
+                                                                            true
+                                                                        );
 
-                                                            onClick={() => {
+                                                                    }}
+                                                                >
+                                                                    Activar
+                                                                </Button>
 
-                                                                setStudentAction("activar");
+                                                            )
+                                                    }
 
-                                                                setStudentSelected(student);
+                                                </div>
 
-                                                                setConfirmOpen(true);
+                                            </td>
 
-                                                            }}
+                                        </tr>
 
-                                                        >
-
-                                                            Activar
-
-                                                        </Button>
-
-                                                    )
-
-                                                }
-
-                                            </div>
-
-                                        </td>
-
-                                    </tr>
-
-                                ))
+                                    )
+                                )
 
                             )
-
                         }
 
                     </Table>
 
                 )
-
             }
 
 
@@ -572,5 +832,4 @@ export default function Students() {
         </>
 
     );
-
 }

@@ -13,6 +13,8 @@ class Payment extends Model
 
         'reference',
 
+        'entity',
+
         'document_request_id',
 
         'student_id',
@@ -27,22 +29,53 @@ class Payment extends Model
 
         'payment_date',
 
-        'validated_at',
-
         'receipt_path',
 
         'verification_code',
-        
+
         'receipt_hash',
+
+        'transaction_id',
+
+        'notes',
     ];
+
+    public const PENDENTE = 'Pendente';
+    public const PAGO = 'Pago';
+    public const EXPIRADO = 'Expirado';
+    public const CANCELADO = 'Cancelado';
 
     protected $casts = [
 
         'payment_date' => 'datetime',
 
-        'expiry_date' => 'datetime'
+        'expiry_date' => 'datetime',
+
+        'amount' => 'decimal:2',
 
     ];
+
+    /**
+     * Uma referência pendente cujo prazo terminou já não pode ser paga.
+     */
+    public function isOverdue(): bool
+    {
+        return $this->status === self::PENDENTE
+            && $this->expiry_date !== null
+            && $this->expiry_date->isPast();
+    }
+
+    /**
+     * Marca como expiradas as referências pendentes fora do prazo.
+     * Devolve o número de pagamentos actualizados.
+     */
+    public static function expireOverdue(): int
+    {
+        return static::where('status', self::PENDENTE)
+            ->whereNotNull('expiry_date')
+            ->where('expiry_date', '<', now())
+            ->update(['status' => self::EXPIRADO, 'updated_at' => now()]);
+    }
 
     /**
      * Pedido associado.
@@ -69,27 +102,25 @@ class Payment extends Model
 
         static::creating(function ($payment) {
 
+            // Formato inspirado nas referências Multicaixa:
+            // entidade (5 dígitos) + referência (9 dígitos) + montante.
+            if (!$payment->entity) {
+                $payment->entity = (string) config('sigar.entidade_pagamento');
+            }
+
             if (!$payment->reference) {
 
                 do {
-
-                    $reference = 'PG' .
-                        now()->format('Y') .
-                        str_pad(
-                            random_int(1, 999999),
-                            6,
-                            '0',
-                            STR_PAD_LEFT
-                        );
-
-                } while (
-
-                    self::where('reference', $reference)->exists()
-
-                );
+                    $reference = (string) random_int(100000000, 999999999);
+                } while (self::where('reference', $reference)->exists());
 
                 $payment->reference = $reference;
+            }
 
+            if (!$payment->expiry_date) {
+                $payment->expiry_date = now()->addDays(
+                    (int) config('sigar.validade_referencia_dias', 3)
+                );
             }
 
         });

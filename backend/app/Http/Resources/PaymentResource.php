@@ -18,6 +18,10 @@ class PaymentResource extends JsonResource
 
             'reference' => $this->reference,
 
+            'entity' => $this->entity,
+
+            'is_simulated' => (bool) config('sigar.pagamentos_simulados'),
+
             'amount' => $this->amount,
 
             'payment_method' => $this->payment_method,

@@ -39,14 +39,10 @@
         de
         <strong>{{ $issuedAt->format('Y') }}</strong>.
     </p>
-
-```
 <p>
     A autenticidade deste documento pode ser confirmada através do código de verificação
     constante no presente documento ou mediante leitura do QR Code.
 </p>
-```
-
 </div>
 
 @endsection

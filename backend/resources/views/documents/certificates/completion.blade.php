@@ -30,8 +30,6 @@
 <table
     style="width:100%; margin-top:30px; border-collapse:collapse;"
 >
-
-```
 <tr>
 
     <td
@@ -91,8 +89,6 @@
     </td>
 
 </tr>
-```
-
 </table>
 
 @endsection

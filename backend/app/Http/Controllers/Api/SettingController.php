@@ -141,25 +141,57 @@ class SettingController extends Controller
 
 public function backup()
 {
-    $database = env('DB_DATABASE');
-    $username = env('DB_USERNAME');
-    $password = env('DB_PASSWORD');
-    $host = env('DB_HOST');
+    $connection = config('database.default');
+    $db = config("database.connections.$connection");
+
+    // Em SQLite a cópia de segurança é o próprio ficheiro da base de dados.
+    if (($db['driver'] ?? null) === 'sqlite') {
+        $source = $db['database'];
+
+        if (!is_file($source)) {
+            return response()->json(['success' => false, 'message' => 'Base de dados não encontrada.'], 500);
+        }
+
+        return response()->download($source, 'backup_' . now()->format('Y_m_d_H_i_s') . '.sqlite');
+    }
 
     $filename = 'backup_' . now()->format('Y_m_d_H_i_s') . '.sql';
+    $path = storage_path('app/' . $filename);
 
-    $path = storage_path($filename);
-
+    // A palavra-passe é passada por variável de ambiente, e não na linha de comandos.
     $command = sprintf(
-        'mysqldump -h%s -u%s %s %s > %s',
-        $host,
-        $username,
-        $password ? '-p'.$password : '',
-        $database,
-        $path
+        'MYSQL_PWD=%s mysqldump -h %s -P %s -u %s %s > %s 2>&1',
+        escapeshellarg((string) ($db['password'] ?? '')),
+        escapeshellarg((string) ($db['host'] ?? '127.0.0.1')),
+        escapeshellarg((string) ($db['port'] ?? '3306')),
+        escapeshellarg((string) ($db['username'] ?? 'root')),
+        escapeshellarg((string) ($db['database'] ?? '')),
+        escapeshellarg($path)
     );
 
-    exec($command);
+    if (PHP_OS_FAMILY === 'Windows') {
+        // Em Windows (XAMPP/Laragon) a sintaxe VAR=valor não existe.
+        putenv('MYSQL_PWD=' . ($db['password'] ?? ''));
+        $command = sprintf(
+            'mysqldump -h %s -P %s -u %s %s > %s',
+            escapeshellarg((string) ($db['host'] ?? '127.0.0.1')),
+            escapeshellarg((string) ($db['port'] ?? '3306')),
+            escapeshellarg((string) ($db['username'] ?? 'root')),
+            escapeshellarg((string) ($db['database'] ?? '')),
+            escapeshellarg($path)
+        );
+    }
+
+    exec($command, $output, $exitCode);
+
+    if ($exitCode !== 0 || !is_file($path) || filesize($path) === 0) {
+        @unlink($path);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Não foi possível gerar a cópia de segurança. Confirme que o mysqldump está instalado e acessível.',
+        ], 500);
+    }
 
     return response()->download($path)->deleteFileAfterSend(true);
 }

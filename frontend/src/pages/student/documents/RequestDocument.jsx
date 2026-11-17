@@ -31,7 +31,7 @@ export default function RequestDocuments() {
         try {
             setLoading(true);
 
-            const data = await documentTypeService.getAll();
+            const data = await documentTypeService.active();
 
             setDocumentTypes(data);
         } finally {

@@ -25,6 +25,10 @@ class DatabaseSeeder extends Seeder
 
             DocumentTypeSeeder::class,
 
+            // Utilizadores fictícios para demonstração e testes.
+            DemoSeeder::class,
+
+            // Classificações do primeiro estudante (usadas nos certificados).
             StudentGradeSeeder::class,
 
         ]);

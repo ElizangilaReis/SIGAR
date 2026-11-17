@@ -59,7 +59,7 @@ export default function DocumentRequestDetails({
 
                     <strong>Estudante</strong>
 
-                    <p>{request.student?.name}</p>
+                    <p>{request.student?.user?.name || request.student?.name || "—"}</p>
 
                 </div>
 
@@ -102,7 +102,7 @@ export default function DocumentRequestDetails({
 
                         {
 
-                            request.employee?.name ||
+                            request.employee?.user?.name || request.employee?.name ||
 
                             "Não atribuído"
 
@@ -116,7 +116,7 @@ export default function DocumentRequestDetails({
 
                     <strong>Data do Pedido</strong>
 
-                    <p>{request.requested_at}</p>
+                    <p>{request.requested_at ? new Date(request.requested_at).toLocaleString("pt-PT") : "—"}</p>
 
                 </div>
 
@@ -128,7 +128,7 @@ export default function DocumentRequestDetails({
 
                         {
 
-                            request.completed_at ||
+                            (request.completed_at ? new Date(request.completed_at).toLocaleString("pt-PT") : null) ||
 
                             "-"
 
@@ -146,7 +146,7 @@ export default function DocumentRequestDetails({
 
                         {
 
-                            request.delivered_at ||
+                            (request.delivered_at ? new Date(request.delivered_at).toLocaleString("pt-PT") : null) ||
 
                             "-"
 

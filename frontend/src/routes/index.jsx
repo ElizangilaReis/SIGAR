@@ -1,9 +1,14 @@
+
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-// Página pública
+// Páginas públicas
 import VerifyDocument from '../pages/public/VerifyDocument';
 import Login from '../pages/Login';
 import Home from '../pages/public/Home';
+
+// Recuperação de palavra-passe
+import ForgotPassword from '../pages/ForgotPassword';
+import ResetPassword from '../pages/ResetPassword';
 
 // Estudante
 import Dashboard from '../pages/student/dashboard/Dashboard';
@@ -25,7 +30,7 @@ import EmployeeProfile from '../pages/employee/profile/Profile';
 import EmployeeSettings from '../pages/employee/settings/Settings';
 import EmployeeReports from '../pages/employee/reports/Reports';
 
-// Admin
+// Administrador
 import AdminLayout from '../layouts/AdminLayout';
 import StudentLayout from '../layouts/StudentLayout';
 import AdminDashboard from '../pages/admin/dashboard/AdminDashboard';
@@ -36,177 +41,208 @@ import Payments from '../pages/admin/payments/Payments';
 import Reports from '../pages/admin/reports/Reports';
 import Settings from '../pages/admin/settings/Settings';
 
+// Protecção de rotas
 import PrivateRoute from './PrivateRoute';
 import RoleRoute from './RoleRoute';
 
 export default function AppRoutes() {
-return ( <BrowserRouter> <Routes>
-{/* Página pública de validação */}
-          
-    <Route path="/" element={<Home />} />
+    return (
+        <BrowserRouter>
+            <Routes>
 
-    <Route
-        path="/verificar"
-        element={<VerifyDocument />}
-    />
+                {/* ===================================== */}
+                {/* PÁGINAS PÚBLICAS */}
+                {/* ===================================== */}
 
-    <Route
-        path="/verificar/:codigo"
-        element={<VerifyDocument />}
-    />
-            {/* Login */}
-            <Route
-                path="/login"
-                element={<Login />}
-            />
-
-            {/* Área do estudante */}
-            <Route
-                path="/dashboard"
-                element={
-                    <PrivateRoute>
-                        <RoleRoute allowedRoles={["student"]}>
-                            <StudentLayout />
-                        </RoleRoute>
-                    </PrivateRoute>
-                }
-            >
                 <Route
-                    index
-                    element={<Dashboard />}
+                    path="/"
+                    element={<Home />}
                 />
 
                 <Route
-                    path="requests"
-                    element={<MyRequests />}
+                    path="/verificar"
+                    element={<VerifyDocument />}
                 />
 
                 <Route
-                    path="payments"
-                    element={<MyPayments />}
+                    path="/verificar/:codigo"
+                    element={<VerifyDocument />}
                 />
+
+                {/* Login */}
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+                {/* Recuperar palavra-passe */}
+                <Route
+                    path="/forgot-password"
+                    element={<ForgotPassword />}
+                />
+
+                {/* Redefinir palavra-passe */}
+                <Route
+                    path="/reset-password"
+                    element={<ResetPassword />}
+                />
+
+                {/* ===================================== */}
+                {/* ÁREA DO ESTUDANTE */}
+                {/* ===================================== */}
 
                 <Route
-                    path="documents"
-                    element={<RequestDocument />}
-                />
+                    path="/dashboard"
+                    element={
+                        <PrivateRoute>
+                            <RoleRoute allowedRoles={["student"]}>
+                                <StudentLayout />
+                            </RoleRoute>
+                        </PrivateRoute>
+                    }
+                >
+                    <Route
+                        index
+                        element={<Dashboard />}
+                    />
+
+                    <Route
+                        path="requests"
+                        element={<MyRequests />}
+                    />
+
+                    <Route
+                        path="payments"
+                        element={<MyPayments />}
+                    />
+
+                    <Route
+                        path="documents"
+                        element={<RequestDocument />}
+                    />
+
+                    <Route
+                        path="profile"
+                        element={<Profile />}
+                    />
+
+                    <Route
+                        path="settings"
+                        element={<StudentSettings />}
+                    />
+
+                    <Route
+                        path="notifications"
+                        element={<Notifications />}
+                    />
+
+                    <Route
+                        path="my-documents"
+                        element={<MyDocuments />}
+                    />
+                </Route>
+
+                {/* ===================================== */}
+                {/* ÁREA DO FUNCIONÁRIO */}
+                {/* ===================================== */}
 
                 <Route
-                    path="profile"
-                    element={<Profile />}
-                />
+                    path="/employee"
+                    element={
+                        <PrivateRoute>
+                            <RoleRoute allowedRoles={["employee"]}>
+                                <EmployeeLayout />
+                            </RoleRoute>
+                        </PrivateRoute>
+                    }
+                >
+                    <Route
+                        index
+                        element={<EmployeeDashboard />}
+                    />
+
+                    <Route
+                        path="requests"
+                        element={<EmployeeRequests />}
+                    />
+
+                    <Route
+                        path="payments"
+                        element={<EmployeePayments />}
+                    />
+
+                    <Route
+                        path="documents"
+                        element={<ReadyDocuments />}
+                    />
+
+                    <Route
+                        path="reports"
+                        element={<EmployeeReports />}
+                    />
+
+                    <Route
+                        path="profile"
+                        element={<EmployeeProfile />}
+                    />
+
+                    <Route
+                        path="settings"
+                        element={<EmployeeSettings />}
+                    />
+                </Route>
+
+                {/* ===================================== */}
+                {/* ÁREA DO ADMINISTRADOR */}
+                {/* ===================================== */}
 
                 <Route
-                    path="settings"
-                    element={<StudentSettings />}
-                />
+                    path="/admin"
+                    element={
+                        <PrivateRoute>
+                            <RoleRoute allowedRoles={["admin"]}>
+                                <AdminLayout />
+                            </RoleRoute>
+                        </PrivateRoute>
+                    }
+                >
+                    <Route
+                        index
+                        element={<AdminDashboard />}
+                    />
 
-                <Route
-                    path="notifications"
-                    element={<Notifications />}
-                />
+                    <Route
+                        path="students"
+                        element={<Students />}
+                    />
 
-                <Route
-                    path="my-documents"
-                    element={<MyDocuments />}
-                />
-            </Route>
+                    <Route
+                        path="employees"
+                        element={<Employees />}
+                    />
 
-            {/* Área do funcionário */}
-            <Route
-                path="/employee"
-                element={
-                    <PrivateRoute>
-                        <RoleRoute allowedRoles={["employee"]}>
-                            <EmployeeLayout />
-                        </RoleRoute>
-                    </PrivateRoute>
-                }
-            >
-                <Route
-                    index
-                    element={<EmployeeDashboard />}
-                />
+                    <Route
+                        path="documents"
+                        element={<Documents />}
+                    />
 
-                <Route
-                    path="requests"
-                    element={<EmployeeRequests />}
-                />
+                    <Route
+                        path="payments"
+                        element={<Payments />}
+                    />
 
-                <Route
-                    path="payments"
-                    element={<EmployeePayments />}
-                />
+                    <Route
+                        path="reports"
+                        element={<Reports />}
+                    />
 
-                <Route
-                    path="documents"
-                    element={<ReadyDocuments />}
-                />
+                    <Route
+                        path="settings"
+                        element={<Settings />}
+                    />
+                </Route>
 
-                <Route
-                    path="reports"
-                    element={<EmployeeReports />}
-                />
-
-                <Route
-                    path="profile"
-                    element={<EmployeeProfile />}
-                />
-
-                <Route
-                    path="settings"
-                    element={<EmployeeSettings />}
-                />
-            </Route>
-
-            {/* Área do administrador */}
-            <Route
-                path="/admin"
-                element={
-                    <PrivateRoute>
-                        <RoleRoute allowedRoles={["admin"]}>
-                            <AdminLayout />
-                        </RoleRoute>
-                    </PrivateRoute>
-                }
-            >
-                <Route
-                    index
-                    element={<AdminDashboard />}
-                />
-
-                <Route
-                    path="students"
-                    element={<Students />}
-                />
-
-                <Route
-                    path="employees"
-                    element={<Employees />}
-                />
-
-                <Route
-                    path="documents"
-                    element={<Documents />}
-                />
-
-                <Route
-                    path="payments"
-                    element={<Payments />}
-                />
-
-                <Route
-                    path="reports"
-                    element={<Reports />}
-                />
-
-                <Route
-                    path="settings"
-                    element={<Settings />}
-                />
-            </Route>
-        </Routes>
-    </BrowserRouter>
-);
-
+            </Routes>
+        </BrowserRouter>
+    );
 }

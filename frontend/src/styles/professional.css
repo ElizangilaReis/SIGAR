@@ -1,0 +1,48 @@
+/* SIGAR — camada visual institucional partilhada. Mantém as classes dos módulos existentes. */
+:root { --sigar-navy:#102b4e; --sigar-blue:#1558ad; --sigar-gold:#c79a45; --sigar-shadow:0 10px 30px rgba(18,42,77,.075); --sigar-radius:14px; }
+body { background:var(--bg); }
+main, .admin-content, .layout-content { min-width:0; }
+.admin-content, .layout-content { width:100%; }
+.admin-content > *, .layout-content > * { max-width:1600px; }
+h1,h2,h3 { letter-spacing:-.025em; line-height:1.25; }
+h1 { font-size:clamp(1.55rem,2.5vw,2.15rem); }
+h2 { font-size:clamp(1.25rem,2vw,1.65rem); }
+p { overflow-wrap:anywhere; }
+button, [role=button] { transition:background-color .18s ease,box-shadow .18s ease,transform .18s ease; }
+button:not(:disabled):active { transform:translateY(1px); }
+input:not([type=checkbox]):not([type=radio]),select,textarea { max-width:100%; border-radius:9px; }
+input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus-visible,textarea:focus-visible { outline:2px solid var(--primary); outline-offset:1px; }
+.card,.settings-card,.dashboard-card,.table-container { border:1px solid var(--border); border-radius:var(--sigar-radius); box-shadow:var(--sigar-shadow); }
+.table-container { overflow-x:auto; background:var(--surface); }
+.table { width:100%; border-collapse:collapse; }
+.table th { background:var(--surface-secondary); color:var(--text); font-weight:700; white-space:nowrap; }
+.table td { color:var(--text-secondary); }
+.table th,.table td { border-bottom:1px solid var(--border); }
+.table tbody tr:hover { background:var(--surface-secondary); }
+.theme-dark .table-container,.theme-dark .card,.theme-dark .settings-card,.theme-dark .dashboard-card { background:var(--surface); }
+.theme-dark .table th,.theme-dark .table td { color:var(--text); }
+.theme-dark .table thead,.theme-dark .table tbody tr:hover { background:var(--surface-secondary); }
+@media (max-width:768px) { .table th,.table td { padding:10px 12px; } .admin-content,.layout-content { overflow-wrap:anywhere; } }
+/* Ecrãs de recuperação de conta */
+.auth-recovery { min-height:100vh; display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,520px); background:var(--bg); }
+.auth-recovery__brand { background:linear-gradient(145deg,#0d294b,#164f91 75%,#2063ae); color:white; padding:clamp(32px,7vw,100px); display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; }
+.auth-recovery__brand:after { content:""; position:absolute; width:420px;height:420px;right:-210px;bottom:-210px;border:80px solid rgba(255,255,255,.055);border-radius:50%; }
+.auth-recovery__brand h1 { font-size:clamp(2.2rem,4vw,3.8rem);max-width:680px;margin:18px 0; }
+.auth-recovery__brand p { max-width:520px;line-height:1.8;color:#e4edfa; }
+.auth-recovery__eyebrow { font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:#f5d89d; }
+.auth-recovery__panel { padding:32px;display:flex;align-items:center;justify-content:center; }
+.auth-recovery__card { width:100%;padding:clamp(24px,3.5vw,44px);background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--sigar-shadow); }
+.auth-recovery__card h2 { margin:0 0 12px; }
+.auth-recovery__card p { color:var(--text-secondary); }
+.auth-recovery__form { display:grid;gap:16px;margin-top:26px; }
+.auth-recovery__field { display:grid;gap:7px; }
+.auth-recovery__field label { font-size:.91rem;font-weight:700; }
+.auth-recovery__field input { width:100%;padding:13px 14px;border:1px solid var(--border);background:var(--surface);color:var(--text); }
+.auth-recovery__submit { border:0;background:var(--primary);color:#fff;border-radius:10px;padding:13px 18px;font-weight:750; }
+.auth-recovery__submit:hover:not(:disabled) { filter:brightness(1.08); }
+.auth-recovery__submit:disabled { opacity:.65; }
+.auth-recovery__notice { border-radius:10px;padding:12px 14px;font-size:.92rem; }
+.auth-recovery__notice--error { background:#fff1f2;color:#991b1b; }
+.auth-recovery__notice--success { background:#ecfdf3;color:#166534; }
+.auth-recovery__back { display:inline-flex;margin-top:25px;font-weight:650; }
+@media(max-width:850px) { .auth-recovery { grid-template-columns:1fr; } .auth-recovery__brand { padding:34px 24px; } .auth-recovery__brand h1 { font-size:2rem; } .auth-recovery__panel { padding:24px 16px 40px; } }

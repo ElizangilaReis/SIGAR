@@ -7,9 +7,11 @@ export default function Login() {
   const [loginValue, setLoginValue] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setErrorMessage('');
     setLoading(true);
 
     try {
@@ -25,10 +27,7 @@ export default function Login() {
         window.location.href = '/dashboard';
       }
     } catch (error) {
-      alert(
-        error?.response?.data?.message ||
-          'Credenciais inválidas.'
-      );
+      setErrorMessage(error?.message || 'Credenciais inválidas.');
     } finally {
       setLoading(false);
     }
@@ -48,7 +47,7 @@ export default function Login() {
           <div className="brand-points">
             <div className="brand-point">
               <span></span>
-              Solicitação eletrónica de documentos
+              Solicitação electrónica de documentos
             </div>
 
             <div className="brand-point">
@@ -58,7 +57,7 @@ export default function Login() {
 
             <div className="brand-point">
               <span></span>
-              Validação eletrónica de documentos
+              Validação electrónica de documentos
             </div>
           </div>
         </div>
@@ -80,8 +79,9 @@ export default function Login() {
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
+            {errorMessage && <div role="alert" style={{padding: 12, color: "#991b1b", background: "#fee2e2", borderRadius: 6, marginBottom: 12}}>{errorMessage}</div>}
             <div className="login-field">
-              <label>Número de estudante ou e-mail</label>
+              <label>Número de estudante, funcionário ou email</label>
 
               <input
                 type="text"
@@ -93,11 +93,11 @@ export default function Login() {
             </div>
 
             <div className="login-field">
-              <label>Senha ou número do BI</label>
+              <label>Palavra-passe</label>
 
               <input
                 type="password"
-                placeholder="Introduza a sua senha ou número do BI"
+                placeholder="Introduza a sua palavra-passe"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
@@ -113,7 +113,8 @@ export default function Login() {
             </button>
 
             <div className="login-support">
-              <span>Esqueceu as suas credenciais? </span>
+              <Link to="/forgot-password">Esqueceu a palavra-passe?</Link>
+              <span style={{ marginLeft: 8 }}>Precisa de ajuda? </span>
 
               <a
                 href="https://wa.me/244936420139"

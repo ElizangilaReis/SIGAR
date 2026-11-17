@@ -10,6 +10,8 @@ class EmployeeDashboardController extends Controller
 {
     public function index()
     {
+        Payment::expireOverdue();
+
         return response()->json([
 
             'success' => true,

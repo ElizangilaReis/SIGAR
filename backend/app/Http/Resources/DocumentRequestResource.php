@@ -28,6 +28,20 @@ class DocumentRequestResource extends JsonResource
 
             'delivered_at' => $this->delivered_at,
 
+            'issued_at' => $this->issued_at,
+
+            'verification_code' => $this->verification_code,
+
+            'payment' => $this->whenLoaded('payment', fn () => $this->payment ? [
+                'id' => $this->payment->id,
+                'entity' => $this->payment->entity,
+                'reference' => $this->payment->reference,
+                'amount' => $this->payment->amount,
+                'status' => $this->payment->status,
+                'expiry_date' => $this->payment->expiry_date,
+                'payment_date' => $this->payment->payment_date,
+            ] : null),
+
             'student' => [
 
                 'id' => $this->student?->id,

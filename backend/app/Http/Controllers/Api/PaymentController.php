@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Services\NotificationService;
 use App\Models\Student;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
@@ -23,6 +24,8 @@ class PaymentController extends Controller
      */
     public function index(): JsonResponse
     {
+        Payment::expireOverdue();
+
         $payments = Payment::with([
             'student.user',
             'documentRequest.documentType'
@@ -69,7 +72,7 @@ class PaymentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao criar pagamento.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
 
         }
@@ -101,7 +104,21 @@ class PaymentController extends Controller
     {
         try {
 
-            $payment->update($request->validated());
+            $data = $request->validated();
+
+            if ($data['status'] === Payment::PAGO && empty($data['payment_date']) && !$payment->payment_date) {
+                $data['payment_date'] = now();
+            }
+
+            DB::transaction(function () use ($payment, $data) {
+                $payment->update($data);
+
+                if ($payment->status === Payment::PAGO
+                    && $payment->documentRequest
+                    && $payment->documentRequest->status === 'Pendente') {
+                    $payment->documentRequest->update(['status' => 'Em Processamento']);
+                }
+            });
 
             $payment->load([
                 'student.user',
@@ -119,7 +136,7 @@ class PaymentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao actualizar pagamento.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
 
         }
@@ -127,60 +144,120 @@ class PaymentController extends Controller
 
     /**
      * Estudante confirma que efectuou o pagamento.
-     * Simulação da confirmação automática da EMIS.
+     *
+     * Simulação: num cenário real, a confirmação chegaria da EMIS/banco.
+     * Nesta prova de conceito, o SIGAR regista a confirmação directamente.
      */
     public function confirmPayment(Request $request, Payment $payment)
     {
-        try {
-            $student = Student::where('user_id', $request->user()->id)->first();
+        $student = Student::where('user_id', $request->user()->id)->first();
 
-            if (!$student || $payment->student_id !== $student->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Pagamento não encontrado.'
-                ], 404);
-            }
+        if (!$student || $payment->student_id !== $student->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pagamento não encontrado.'
+            ], 404);
+        }
 
-            if ($payment->status === 'Pago') {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Pagamento já confirmado.'
-                ]);
-            }
-
-            $payment->update([
-                'status' => 'Pago',
-                'payment_date' => now(),
+        if ($payment->status === Payment::PAGO) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pagamento já confirmado.'
             ]);
+        }
 
-            if ($payment->documentRequest) {
-                $payment->documentRequest->update([
-                    'status' => 'Em Processamento',
+        if ($payment->isOverdue()) {
+            $payment->update(['status' => Payment::EXPIRADO]);
+        }
+
+        if ($payment->status !== Payment::PENDENTE) {
+            return response()->json([
+                'success' => false,
+                'message' => $payment->status === Payment::EXPIRADO
+                    ? 'A referência de pagamento expirou. Registe um novo pedido para obter uma nova referência.'
+                    : 'Esta referência de pagamento foi cancelada.',
+            ], 422);
+        }
+
+        try {
+            DB::transaction(function () use ($payment) {
+                $payment->update([
+                    'status' => Payment::PAGO,
+                    'payment_date' => now(),
                 ]);
-            }
+
+                if ($payment->documentRequest && $payment->documentRequest->status === 'Pendente') {
+                    $payment->documentRequest->update([
+                        'status' => 'Em Processamento',
+                    ]);
+                }
+            });
+
+            $payment->load('documentRequest.documentType');
 
             NotificationService::notifyEmployees(
                 'Pagamento confirmado',
                 'O pagamento da referência ' . $payment->reference . ' foi confirmado pelo estudante.'
             );
 
+            NotificationService::notifyStudent(
+                $student->user_id,
+                'Pagamento confirmado',
+                'O pagamento da referência ' . $payment->reference . ' foi confirmado. O pedido '
+                    . ($payment->documentRequest?->reference ?? '') . ' passou para "Em Processamento"'
+                    . ' e o recibo já pode ser descarregado.'
+            );
+
             return response()->json([
                 'success' => true,
-                'message' => 'Pagamento confirmado com sucesso.'
+                'message' => 'Pagamento confirmado com sucesso.',
+                'data' => new PaymentResource($payment->fresh(['documentRequest.documentType'])),
             ]);
         } catch (\Exception $e) {
             Log::error('Erro ao confirmar pagamento', [
                 'payment_id' => $payment->id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
                 'success' => false,
                 'message' => 'Erro interno ao confirmar pagamento.',
-                'error' => $e->getMessage(),
+                'error' => config('app.debug') ? $e->getMessage() : null,
             ], 500);
         }
+    }
+
+    /**
+     * Alterar apenas o estado do pagamento (administrador).
+     */
+    public function changeStatus(Request $request, Payment $payment): JsonResponse
+    {
+        $request->validate([
+            'status' => 'required|in:Pendente,Pago,Expirado,Cancelado',
+        ]);
+
+        DB::transaction(function () use ($request, $payment) {
+            $payment->update([
+                'status' => $request->status,
+                'payment_date' => $request->status === Payment::PAGO
+                    ? ($payment->payment_date ?? now())
+                    : $payment->payment_date,
+            ]);
+
+            if ($payment->status === Payment::PAGO
+                && $payment->documentRequest
+                && $payment->documentRequest->status === 'Pendente') {
+                $payment->documentRequest->update(['status' => 'Em Processamento']);
+            }
+        });
+
+        $payment->load(['student.user', 'documentRequest.documentType']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Estado do pagamento actualizado com sucesso.',
+            'data' => new PaymentResource($payment),
+        ]);
     }
 
     /**
@@ -202,7 +279,7 @@ class PaymentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao remover pagamento.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
 
         }
@@ -213,6 +290,8 @@ class PaymentController extends Controller
      */
     public function myPayments(Request $request)
     {
+        Payment::expireOverdue();
+
         $student = Student::where(
             'user_id',
             $request->user()->id
@@ -243,6 +322,8 @@ class PaymentController extends Controller
      */
     public function employeePayments(): JsonResponse
     {
+        Payment::expireOverdue();
+
         $payments = Payment::with([
             'student.user',
             'documentRequest.documentType'
@@ -301,9 +382,7 @@ class PaymentController extends Controller
             ], 500);
         }
 
-        $file = storage_path(
-            'app/public/' . $payment->receipt_path
-        );
+        $file = Storage::disk('public')->path($payment->receipt_path);
 
         if (!file_exists($file)) {
             return response()->json([

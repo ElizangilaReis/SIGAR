@@ -16,8 +16,6 @@
 </p>
 
 <table class="table-data">
-
-```
 <thead>
 
     <tr>
@@ -73,15 +71,11 @@
     @endforeach
 
 </tbody>
-```
-
 </table>
 
 <table
     style="width:100%; margin-top:25px; border-collapse:collapse;"
 >
-
-```
 <tr>
 
     <td
@@ -121,8 +115,6 @@
     </td>
 
 </tr>
-```
-
 </table>
 
 <p style="margin-top:20px;">

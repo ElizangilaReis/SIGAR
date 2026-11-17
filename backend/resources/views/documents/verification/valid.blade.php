@@ -4,8 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <title>Documento Verificado</title>
-
-```
 <style>
     body{
         font-family:Arial,sans-serif;
@@ -57,15 +55,11 @@
         font-size:13px;
     }
 </style>
-```
-
 </head>
 
 <body>
 
 <div class="card">
-
-```
 <div class="success">✓</div>
 
 <h1>Documento Verificado</h1>
@@ -138,11 +132,9 @@
 </div>
 
 <div class="footer">
-    Sistema Integrado de Gestão Académica (SIGAR)<br>
+    SIGAR — Plataforma Web de Autoatendimento Académico<br>
     Universidade Gregório Semedo
 </div>
-```
-
 </div>
 
 </body>

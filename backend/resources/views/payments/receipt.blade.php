@@ -7,7 +7,7 @@
 <p class="intro">
     A Direcção Académica da Universidade Gregório Semedo certifica que o estudante abaixo
     identificado efectuou o pagamento referente ao pedido do documento académico solicitado,
-    conforme os registos constantes no Sistema Integrado de Gestão Académica e Registos (SIGAR).
+    conforme os registos constantes no SIGAR — Plataforma Web de Autoatendimento Académico.
 </p>
 
 <div class="section-title">Dados do estudante</div>
@@ -17,8 +17,6 @@
         <td width="35%"><strong>Nome completo</strong></td>
         <td>{{ $payment->student->user->name }}</td>
     </tr>
-
-```
 <tr>
     <td><strong>Número de estudante</strong></td>
     <td>{{ $payment->student->student_number }}</td>
@@ -38,8 +36,6 @@
     <td><strong>Faculdade</strong></td>
     <td>{{ $payment->student->course->faculty->name }}</td>
 </tr>
-```
-
 </table>
 
 <div class="section-title">Dados do pagamento</div>
@@ -49,8 +45,12 @@
         <td width="35%"><strong>Documento solicitado</strong></td>
         <td>{{ $payment->documentRequest->documentType->name }}</td>
     </tr>
-
-```
+@if($payment->entity)
+<tr>
+    <td><strong>Entidade</strong></td>
+    <td>{{ $payment->entity }}</td>
+</tr>
+@endif
 <tr>
     <td><strong>Referência do pagamento</strong></td>
     <td>{{ $payment->reference }}</td>
@@ -75,8 +75,6 @@
     <td><strong>Estado do pagamento</strong></td>
     <td><strong>{{ strtoupper($payment->status) }}</strong></td>
 </tr>
-```
-
 </table>
 
 <p class="intro">
@@ -85,9 +83,16 @@
     valor correspondente ao documento académico solicitado.
 </p>
 
+@if(config('sigar.pagamentos_simulados'))
+<div class="footer-info">
+    <strong>Nota:</strong> pagamento confirmado em modo de demonstração. A referência Multicaixa
+    foi gerada e confirmada pelo SIGAR, sem comunicação com a EMIS ou com instituições bancárias.
+</div>
+@endif
+
 <div class="footer-info">
     <strong>Observação:</strong><br>
-    Este recibo foi emitido eletronicamente pela Universidade Gregório Semedo e possui
+    Este recibo foi emitido electronicamente pela Universidade Gregório Semedo e possui
     autenticidade garantida através do código de verificação e do QR Code constantes neste documento.
 </div>
 

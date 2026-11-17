@@ -6,6 +6,7 @@ use App\Models\DocumentRequest;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class DocumentGeneratorService
 {
@@ -20,7 +21,11 @@ class DocumentGeneratorService
 
     $verificationCode = strtoupper(Str::random(10));
 
-    $verificationUrl = config('app.url') . '/verificar/' . $verificationCode;
+    $verificationUrl = rtrim(config('app.url'), '/') . '/verificar/' . $verificationCode;
+
+    $qrCode = base64_encode(
+        QrCode::format('svg')->size(180)->margin(1)->generate($verificationUrl)
+    );
 
     $data = app(DocumentDataService::class)
         ->getData($documentRequest);
@@ -33,18 +38,21 @@ class DocumentGeneratorService
         'documentRequest' => $documentRequest,
         'verificationCode' => $verificationCode,
         'verificationUrl' => $verificationUrl,
+        'qrCode' => $qrCode,
         'title' => $documentRequest->documentType->name,
         'issuedAt' => now(),
     ]))->setPaper('a4');
 
     $path = 'documents/' . $documentRequest->reference . '.pdf';
 
-    Storage::disk('public')->put($path, $pdf->output());
+    $output = $pdf->output();
+
+    Storage::disk('public')->put($path, $output);
 
     DocumentRequest::where('id', $documentRequest->id)->update([
         'pdf_path' => $path,
         'verification_code' => $verificationCode,
-        'document_hash' => hash('sha256', $pdf->output()),
+        'document_hash' => hash('sha256', $output),
         'issued_at' => now(),
     ]);
 

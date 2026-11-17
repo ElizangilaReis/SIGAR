@@ -20,7 +20,7 @@ class PaymentReceiptService
 
         $verificationCode = strtoupper(Str::random(10));
 
-        $verificationUrl = config('app.url') .
+        $verificationUrl = rtrim(config('app.url'), '/') .
             '/verificar-recibo/' .
             $verificationCode;
 
@@ -40,18 +40,14 @@ class PaymentReceiptService
 
         $path = 'receipts/' . $payment->reference . '.pdf';
 
-        Storage::disk('public')->put(
-            $path,
-            $pdf->output()
-        );
+        $output = $pdf->output();
+
+        Storage::disk('public')->put($path, $output);
 
         $payment->update([
             'receipt_path' => $path,
             'verification_code' => $verificationCode,
-            'receipt_hash' => hash(
-                'sha256',
-                $pdf->output()
-            ),
+            'receipt_hash' => hash('sha256', $output),
         ]);
 
         return $path;

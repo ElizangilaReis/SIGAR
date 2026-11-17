@@ -15,14 +15,14 @@ const slides = [
     image: '/images/hero-2.png',
   },
   {
-    title: 'Documentos com validação eletrónica',
+    title: 'Documentos com validação electrónica',
     text: 'Todos os documentos emitidos podem ser verificados através do SIGAR utilizando QR Code e código de verificação.',
     image: '/images/hero-3.png',
   },
 ];
 
 const features = [
-  { title: 'Solicitação eletrónica', text: 'Peça documentos académicos sem deslocações.' },
+  { title: 'Solicitação electrónica', text: 'Peça documentos académicos sem deslocações.' },
   { title: 'Pagamentos Multicaixa', text: 'Referências geradas automaticamente pelo sistema.' },
   { title: 'Acompanhamento em tempo real', text: 'Consulte o estado das suas solicitações.' },
   { title: 'Notificações automáticas', text: 'Receba actualizações sobre pedidos e pagamentos.' },
@@ -30,23 +30,6 @@ const features = [
   { title: 'Documentos digitais', text: 'Visualize e faça download dos documentos emitidos.' },
 ];
 
-const testimonials = [
-  {
-    name: 'Ana Paulo',
-    role: 'Estudante',
-    text: 'Solicitei a minha declaração e acompanhei todo o processo pelo telemóvel.',
-  },
-  {
-    name: 'Carlos Manuel',
-    role: 'Funcionário',
-    text: 'O painel do SIGAR reduziu significativamente o tempo de gestão das solicitações.',
-  },
-  {
-    name: 'Secretaria Académica',
-    role: 'Universidade',
-    text: 'A emissão digital trouxe maior controlo e transparência para os serviços académicos.',
-  },
-];
 
 export default function Home() {
   const navigate = useNavigate();
@@ -71,14 +54,14 @@ export default function Home() {
             <img src="/images/logo.png" alt="SIGAR" />
             <div>
               <h3>SIGAR</h3>
-              <span>Sistema Integrado de Gestão Académica e Registos</span>
+              <span>Plataforma Web de Autoatendimento Académico</span>
             </div>
           </div>
 
           <nav className="nav desktop-nav">
             <a href="#sobre">Sobre</a>
             <a href="#funcionalidades">Funcionalidades</a>
-            <a href="#parceiros">Parceiros</a>
+            <a href="#parceiros">Integrações</a>
             <a href="#contactos">Contactos</a>
           </nav>
 
@@ -124,7 +107,7 @@ export default function Home() {
         </a>
 
         <a href="#parceiros" onClick={() => setMenuOpen(false)}>
-          Parceiros
+          Integrações
         </a>
 
         <a href="#contactos" onClick={() => setMenuOpen(false)}>
@@ -184,23 +167,23 @@ export default function Home() {
       <section className="metrics">
         <div className="container metrics-grid">
           <div className="metric-card">
-            <h2>12.500+</h2>
-            <p>Documentos emitidos</p>
+            <h2>10</h2>
+            <p>Tipos de documentos disponíveis</p>
           </div>
 
           <div className="metric-card">
-            <h2>8.400+</h2>
-            <p>Estudantes registados</p>
+            <h2>3</h2>
+            <p>Perfis: estudante, funcionário e administrador</p>
           </div>
 
           <div className="metric-card">
-            <h2>5.900+</h2>
-            <p>Pagamentos processados</p>
+            <h2>QR</h2>
+            <p>Validação pública de documentos e recibos</p>
           </div>
 
           <div className="metric-card">
-            <h2>24h</h2>
-            <p>Tempo médio de emissão</p>
+            <h2>PDF</h2>
+            <p>Documentos e recibos emitidos digitalmente</p>
           </div>
         </div>
       </section>
@@ -213,7 +196,7 @@ export default function Home() {
             <h2>Transformação digital dos serviços académicos</h2>
 
             <p>
-              O SIGAR é uma plataforma web de autoatendimento académico desenvolvida para modernizar a relação entre estudantes e instituições de ensino superior, permitindo a solicitação de documentos, pagamentos digitais, acompanhamento de processos e validação eletrónica de documentos emitidos.
+              O SIGAR é uma plataforma web de autoatendimento académico desenvolvida para modernizar a relação entre estudantes e instituições de ensino superior, permitindo a solicitação de documentos, pagamentos digitais, acompanhamento de processos e validação electrónica de documentos emitidos.
             </p>
 
             <p>
@@ -284,17 +267,17 @@ export default function Home() {
       <section id="parceiros" className="partners">
         <div className="container">
           <div className="section-header">
-            <div className="section-badge">Parceiros</div>
+            <div className="section-badge">Integrações</div>
 
-            <h2>Instituições que apoiam a transformação digital académica</h2>
+            <h2>O que está implementado e o que está previsto</h2>
           </div>
 
           <div className="partners-grid">
             {[
-              'Universidade',
-              'Rede Multicaixa',
-              'Bancos parceiros',
-              'Instituições de apoio',
+              'Referências Multicaixa (modo de demonstração)',
+              'Notificações internas e por email',
+              'Integração real com a EMIS e bancos (prevista)',
+              'SMS, WhatsApp e push (previstos)',
             ].map(name => (
               <div key={name} className="partner-card">
                 <div className="partner-logo" />
@@ -306,34 +289,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="testimonials">
-        <div className="container">
-          <div className="section-header">
-            <div className="section-badge">Testemunhos</div>
-
-            <h2>A experiência de quem utiliza o SIGAR</h2>
-          </div>
-
-          <div className="testimonials-grid">
-            {testimonials.map(item => (
-              <div key={item.name} className="testimonial-card">
-                <p>“{item.text}”</p>
-
-                <h4>{item.name}</h4>
-
-                <span>{item.role}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="cta">
         <div className="container cta-content">
           <h2>Pronto para utilizar o SIGAR?</h2>
 
           <p>
-            Aceda à plataforma ou valide a autenticidade de um documento emitido eletronicamente.
+            Aceda à plataforma ou valide a autenticidade de um documento emitido electronicamente.
           </p>
 
           <div className="cta-buttons">
@@ -385,7 +346,7 @@ export default function Home() {
             <ul>
               <li>Solicitação de documentos</li>
               <li>Pagamentos digitais</li>
-              <li>Validação eletrónica</li>
+              <li>Validação electrónica</li>
             </ul>
           </div>
 

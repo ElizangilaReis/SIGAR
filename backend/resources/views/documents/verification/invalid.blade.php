@@ -4,8 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <title>Documento Inválido</title>
-
-```
 <style>
     body{
         font-family:Arial,sans-serif;
@@ -33,29 +31,23 @@
         color:#991b1b;
     }
 </style>
-```
-
 </head>
 
 <body>
 
 <div class="card">
-
-```
 <div class="error">✕</div>
 
-<h1>Documento Não Encontrado</h1>
+<h1>{{ ($tipo ?? null) === 'recibo' ? 'Recibo Não Encontrado' : 'Documento Não Encontrado' }}</h1>
 
 <p>
     O código de verificação informado não corresponde
-    a nenhum documento emitido pela Universidade Gregório Semedo.
+    a nenhum {{ ($tipo ?? null) === 'recibo' ? 'recibo' : 'documento' }} emitido pela Universidade Gregório Semedo.
 </p>
 
 <p>
     Caso tenha dúvidas, contacte a Secretaria Académica.
 </p>
-```
-
 </div>
 
 </body>

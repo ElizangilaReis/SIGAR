@@ -89,7 +89,10 @@ export default function Requests() {
 
         } catch (error) {
 
-            alert("Erro ao actualizar o pedido.");
+            alert(
+                error.response?.data?.message ||
+                "Erro ao actualizar o pedido."
+            );
 
         }
 
@@ -145,6 +148,8 @@ export default function Requests() {
 
                     "Estado",
 
+                    "Pagamento",
+
                     "Data",
 
                     "Ações"
@@ -172,6 +177,14 @@ export default function Requests() {
                                 <td>
 
                                     <Badge status={request.status} />
+
+                                </td>
+
+                                <td>
+
+                                    {request.payment
+                                        ? <Badge status={request.payment.status} />
+                                        : "-"}
 
                                 </td>
 
@@ -221,7 +234,7 @@ export default function Requests() {
 
                         <tr>
 
-                            <td colSpan="6">
+                            <td colSpan="7">
 
                                 Nenhum pedido encontrado.
 
@@ -260,6 +273,22 @@ export default function Requests() {
                             <strong>Documento:</strong> {selectedRequest.document_type?.name}
 
                         </p>
+
+                        <p>
+                            <strong>Pagamento:</strong>{" "}
+                            {selectedRequest.payment
+                                ? <>
+                                    <Badge status={selectedRequest.payment.status} />{" "}
+                                    (ref. {selectedRequest.payment.reference})
+                                  </>
+                                : "-"}
+                        </p>
+
+                        {selectedRequest.payment?.status !== "Pago" && (
+                            <p style={{ color: "#92400e", fontSize: 14 }}>
+                                O pedido só pode avançar depois de o pagamento estar confirmado.
+                            </p>
+                        )}
 
                         <Select
 

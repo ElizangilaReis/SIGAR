@@ -18,6 +18,15 @@ class StudentDashboardController extends Controller
             $request->user()->id
         )->first();
 
+        if (!$student) {
+            return response()->json([
+                "success" => false,
+                "message" => "Estudante não encontrado."
+            ], 404);
+        }
+
+        Payment::expireOverdue();
+
         $requests = DocumentRequest::where(
             "student_id",
             $student->id
@@ -41,6 +50,16 @@ class StudentDashboardController extends Controller
                     "pending"=>$requests
                         ->clone()
                         ->where("status","Pendente")
+                        ->count(),
+
+                    "processing"=>$requests
+                        ->clone()
+                        ->where("status","Em Processamento")
+                        ->count(),
+
+                    "ready"=>$requests
+                        ->clone()
+                        ->where("status","Pronto")
                         ->count(),
 
                     "completed"=>$requests

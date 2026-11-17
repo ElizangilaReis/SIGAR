@@ -8,13 +8,13 @@ use App\Http\Requests\UpdateDocumentRequestRequest;
 use App\Http\Resources\DocumentRequestResource;
 use App\Models\DocumentRequest;
 use App\Models\Employee;
-use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Services\DocumentGeneratorService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use App\Services\NotificationService;
 
@@ -25,7 +25,8 @@ class DocumentRequestController extends Controller
         $requests = DocumentRequest::with([
             'student.user',
             'documentType',
-            'employee.user'
+            'employee.user',
+            'payment'
         ])->latest()->get();
 
         return response()->json([
@@ -36,52 +37,69 @@ class DocumentRequestController extends Controller
 
     public function store(StoreDocumentRequestRequest $request): JsonResponse
     {
+        $student = Student::where('user_id', $request->user()->id)->first();
+
+        if (!$student) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Estudante não encontrado.'
+            ], 404);
+        }
+
         try {
-            $student = Student::where('user_id', $request->user()->id)->first();
+            // Pedido e referência de pagamento são criados em conjunto:
+            // se um falhar, nenhum fica registado.
+            [$documentRequest, $payment] = DB::transaction(function () use ($request, $student) {
 
-            if (!$student) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Estudante não encontrado.'
-                ], 404);
-            }
+                $next = (int) DocumentRequest::max('id') + 1;
 
-            $last = DocumentRequest::latest()->first();
-            $next = $last ? $last->id + 1 : 1;
+                $reference = 'DOC'
+                    . Carbon::now()->format('Y')
+                    . str_pad($next, 6, '0', STR_PAD_LEFT);
 
-            $reference = 'DOC'
-                . Carbon::now()->format('Y')
-                . str_pad($next, 6, '0', STR_PAD_LEFT);
+                $documentRequest = DocumentRequest::create([
+                    'student_id'       => $student->id,
+                    'document_type_id' => $request->document_type_id,
+                    'reference'        => $reference,
+                    'status'           => 'Pendente',
+                    'observations'     => $request->observations,
+                    'requested_at'     => now()
+                ]);
 
-            $documentRequest = DocumentRequest::create([
-                'student_id'       => $student->id,
-                'document_type_id' => $request->document_type_id,
-                'reference'        => $reference,
-                'status'           => 'Pendente',
-                'observations'     => $request->observations,
-                'requested_at'     => now()
-            ]);
+                $documentRequest->load('documentType');
 
-            $documentRequest->load('documentType');
+                $payment = Payment::create([
+                    'student_id' => $student->id,
+                    'document_request_id' => $documentRequest->id,
+                    'amount' => $documentRequest->documentType->price,
+                    'payment_method' => 'Referência',
+                    'status' => Payment::PENDENTE,
+                ]);
 
-            $payment = Payment::create([
-                'student_id' => $student->id,
-                'document_request_id' => $documentRequest->id,
-                'amount' => $documentRequest->documentType->price,
-                'payment_method' => 'Referência',
-                'status' => 'Pendente',
-                'expiry_date' => now()->addDays(3)
-            ]);
+                return [$documentRequest, $payment];
+            });
 
             $documentRequest->load([
                 'student.user',
                 'documentType',
-                'employee.user'
+                'employee.user',
+                'payment'
             ]);
 
             NotificationService::notifyEmployees(
                 'Novo pedido de documento',
-                'Foi registado um novo pedido de ' . $documentRequest->documentType->name . '.'
+                'Foi registado um novo pedido de ' . $documentRequest->documentType->name
+                    . ' (' . $documentRequest->reference . ').'
+            );
+
+            NotificationService::notifyStudent(
+                $student->user_id,
+                'Pedido registado',
+                'O seu pedido de ' . $documentRequest->documentType->name
+                    . ' foi registado com a referência ' . $documentRequest->reference
+                    . '. Para dar seguimento, pague ' . number_format((float) $payment->amount, 2, ',', '.')
+                    . ' Kz com a entidade ' . $payment->entity . ' e a referência ' . $payment->reference
+                    . ' até ' . $payment->expiry_date->format('d/m/Y H:i') . '.'
             );
 
             return response()->json([
@@ -90,6 +108,7 @@ class DocumentRequestController extends Controller
                 'request' => new DocumentRequestResource($documentRequest),
                 'payment' => [
                     'id' => $payment->id,
+                    'entity' => $payment->entity,
                     'reference' => $payment->reference,
                     'amount' => $payment->amount,
                     'status' => $payment->status,
@@ -98,10 +117,12 @@ class DocumentRequestController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao criar pedido.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -111,7 +132,8 @@ class DocumentRequestController extends Controller
         $documentRequest->load([
             'student.user',
             'documentType',
-            'employee.user'
+            'employee.user',
+            'payment'
         ]);
 
         return response()->json([
@@ -119,125 +141,140 @@ class DocumentRequestController extends Controller
             'data' => new DocumentRequestResource($documentRequest)
         ]);
     }
+
+    /**
+     * Estados que exigem o pagamento confirmado.
+     */
+    private const REQUER_PAGAMENTO = ['Em Processamento', 'Pronto', 'Entregue'];
 
     public function update(
-    UpdateDocumentRequestRequest $request,
-    DocumentRequest $documentRequest
-): JsonResponse
-{
-    try {
-
+        UpdateDocumentRequestRequest $request,
+        DocumentRequest $documentRequest
+    ): JsonResponse
+    {
         $data = $request->validated();
+        $previousStatus = $documentRequest->status;
+        $newStatus = $data['status'];
 
-        $employee = Employee::where(
-            'user_id',
-            $request->user()->id
-        )->first();
+        $documentRequest->loadMissing('payment');
+        $payment = $documentRequest->payment;
 
-        $updateData = [
-            'document_type_id' => $data['document_type_id'],
-            'status' => $data['status'],
-            'observations' => $data['observations'] ?? null,
-        ];
-
-        if ($employee) {
-            $updateData['employee_id'] = $employee->id;
+        // Regras do fluxo: o pedido só avança depois de o pagamento estar confirmado.
+        if (
+            in_array($newStatus, self::REQUER_PAGAMENTO, true)
+            && $newStatus !== $previousStatus
+            && (!$payment || $payment->status !== Payment::PAGO)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'O pedido só pode avançar depois de o pagamento estar confirmado.',
+            ], 422);
         }
 
-        // Datas automáticas
-        switch ($data['status']) {
-
-            case 'Pronto':
-
-                if (!$documentRequest->completed_at) {
-                    $updateData['completed_at'] = now();
-                }
-
-                break;
-
-            case 'Entregue':
-
-                if (!$documentRequest->delivered_at) {
-                    $updateData['delivered_at'] = now();
-                }
-
-                break;
+        if ($previousStatus === 'Entregue' && $newStatus !== 'Entregue') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Um pedido já entregue não pode mudar de estado.',
+            ], 422);
         }
 
-        $documentRequest->update($updateData);
-        $documentRequest->refresh();
+        if ($previousStatus === 'Cancelado' && $newStatus !== 'Cancelado') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Um pedido cancelado não pode ser reaberto. O estudante deve registar um novo pedido.',
+            ], 422);
+        }
 
-        // Gerar ou regenerar PDF quando ficar Pronto
-        if ($documentRequest->status === 'Pronto') {
+        try {
+            $employee = Employee::where('user_id', $request->user()->id)->first();
 
-            $generator = app(DocumentGeneratorService::class);
+            $updateData = [
+                'document_type_id' => $data['document_type_id'],
+                'status' => $newStatus,
+                'observations' => $data['observations'] ?? null,
+            ];
 
-            // Remove PDF antigo se existir
-            if ($documentRequest->pdf_path) {
-                Storage::disk('public')->delete($documentRequest->pdf_path);
+            if ($employee) {
+                $updateData['employee_id'] = $employee->id;
             }
 
-            $generator->generate($documentRequest);
+            if ($newStatus === 'Pronto' && !$documentRequest->completed_at) {
+                $updateData['completed_at'] = now();
+            }
+
+            if ($newStatus === 'Entregue' && !$documentRequest->delivered_at) {
+                $updateData['delivered_at'] = now();
+            }
+
+            DB::transaction(function () use ($documentRequest, $updateData, $newStatus, $payment) {
+                $documentRequest->update($updateData);
+
+                // Ao cancelar o pedido, a referência ainda por pagar deixa de ser válida.
+                if ($newStatus === 'Cancelado' && $payment && $payment->status === Payment::PENDENTE) {
+                    $payment->update(['status' => Payment::CANCELADO]);
+                }
+            });
 
             $documentRequest->refresh();
-        }
 
-        // Notificação
-        if ($documentRequest->student) {
+            // O PDF é gerado apenas quando o pedido passa a "Pronto" (ou se ainda não existir).
+            // Assim, o código de verificação de um documento já emitido não muda.
+            if (
+                $documentRequest->status === 'Pronto'
+                && ($previousStatus !== 'Pronto' || !$documentRequest->pdf_path)
+            ) {
+                if ($documentRequest->pdf_path) {
+                    Storage::disk('public')->delete($documentRequest->pdf_path);
+                }
 
-            $title = match ($documentRequest->status) {
+                app(DocumentGeneratorService::class)->generate($documentRequest);
 
-                'Pronto' => 'Documento Disponível',
+                $documentRequest->refresh();
+            }
 
-                'Entregue' => 'Documento Entregue',
+            if ($documentRequest->student && $previousStatus !== $documentRequest->status) {
+                $docName = $documentRequest->documentType->name;
 
-                default => 'Actualização do Pedido',
+                [$title, $message] = match ($documentRequest->status) {
+                    'Em Processamento' => ['Pedido em processamento',
+                        "O seu pedido {$documentRequest->reference} ({$docName}) está a ser tratado pela Secretaria Académica."],
+                    'Pronto' => ['Documento disponível',
+                        "O documento {$docName} foi emitido e já está disponível em Meus Documentos."],
+                    'Entregue' => ['Documento entregue',
+                        "O documento {$docName} foi marcado como entregue."],
+                    'Cancelado' => ['Pedido cancelado',
+                        "O seu pedido {$documentRequest->reference} ({$docName}) foi cancelado."
+                            . ($documentRequest->observations ? ' Motivo: ' . $documentRequest->observations : '')],
+                    default => ['Actualização do pedido',
+                        "O seu pedido {$documentRequest->reference} foi actualizado para o estado: {$documentRequest->status}."],
+                };
 
-            };
+                NotificationService::notifyStudent($documentRequest->student->user_id, $title, $message);
+            }
 
-            $message = match ($documentRequest->status) {
-
-                'Pronto' =>
-                    "O documento {$documentRequest->documentType->name} foi emitido e já está disponível em Meus Documentos.",
-
-                'Entregue' =>
-                    "O documento {$documentRequest->documentType->name} foi marcado como entregue.",
-
-                default =>
-                    "O seu pedido {$documentRequest->reference} foi actualizado para o estado: {$documentRequest->status}.",
-
-            };
-
-            Notification::create([
-                'user_id' => $documentRequest->student->user_id,
-                'title' => $title,
-                'message' => $message,
-                'read' => false,
+            $documentRequest->load([
+                'student.user',
+                'documentType',
+                'employee.user',
+                'payment'
             ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pedido actualizado com sucesso.',
+                'data' => new DocumentRequestResource($documentRequest)
+            ]);
+
+        } catch (\Exception $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erro ao actualizar pedido.',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
         }
-
-        $documentRequest->load([
-            'student.user',
-            'documentType',
-            'employee.user'
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Pedido actualizado com sucesso.',
-            'data' => new DocumentRequestResource($documentRequest)
-        ]);
-
-    } catch (\Exception $e) {
-
-        return response()->json([
-            'success' => false,
-            'message' => 'Erro ao actualizar pedido.',
-            'error' => $e->getMessage()
-        ], 500);
-
     }
-}
 
     public function destroy(DocumentRequest $documentRequest): JsonResponse
     {
@@ -257,7 +294,7 @@ class DocumentRequestController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao remover pedido.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -278,7 +315,8 @@ class DocumentRequestController extends Controller
 
         $requests = DocumentRequest::with([
             'documentType',
-            'employee.user'
+            'employee.user',
+            'payment'
         ])
         ->where('student_id', $student->id)
         ->latest()
@@ -344,16 +382,15 @@ class DocumentRequestController extends Controller
 
         }
 
-        if (!$documentRequest->pdf_path) {
-
+        if (
+            !$documentRequest->pdf_path
+            || !Storage::disk('public')->exists($documentRequest->pdf_path)
+        ) {
             abort(404);
-
         }
 
         return response()->file(
-            storage_path(
-                'app/public/' . $documentRequest->pdf_path
-            )
+            Storage::disk('public')->path($documentRequest->pdf_path)
         );
 
     }
@@ -371,7 +408,7 @@ class DocumentRequestController extends Controller
             ], 404);
         }
 
-        $file = storage_path('app/public/' . $documentRequest->pdf_path);
+        $file = Storage::disk('public')->path($documentRequest->pdf_path);
 
         if (!file_exists($file)) {
             return response()->json([
@@ -389,10 +426,13 @@ class DocumentRequestController extends Controller
 
     public function employeeRequests(): JsonResponse
     {
+        Payment::expireOverdue();
+
         $requests = DocumentRequest::with([
             'student.user',
             'documentType',
-            'employee.user'
+            'employee.user',
+            'payment'
         ])
         ->where('status', '!=', 'Entregue')
         ->latest()
@@ -409,7 +449,8 @@ class DocumentRequestController extends Controller
         $requests = DocumentRequest::with([
             'student.user',
             'documentType',
-            'employee.user'
+            'employee.user',
+            'payment'
         ])
         ->where('status', 'Pronto')
         ->latest()

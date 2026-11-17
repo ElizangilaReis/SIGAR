@@ -354,7 +354,7 @@
 
     <strong>SELO DIGITAL SIGAR</strong><br>
 
-    Documento emitido eletronicamente pela Universidade Gregório Semedo.<br>
+    Documento emitido electronicamente pela Universidade Gregório Semedo.<br>
 
     Código: {{ $verificationCode ?? 'N/D' }}<br>
 
@@ -364,7 +364,7 @@
 </div>
 
 <div class="bottom">
-    Documento emitido eletronicamente pelo Sistema Integrado de Gestão Académica (SIGAR) |
+    Documento emitido electronicamente pelo SIGAR — Plataforma Web de Autoatendimento Académico |
     Universidade Gregório Semedo |
     Validação:
     {{ $verificationUrl ?? 'https://sigar.ao/verificar/' . ($verificationCode ?? '') }}

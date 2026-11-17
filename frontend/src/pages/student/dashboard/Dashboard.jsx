@@ -59,7 +59,7 @@ return (
 
             <h1>Painel do Estudante</h1>
 
-            <p>Bem-vindo ao Sistema Integrado de Gestão Académica.</p>
+            <p>Bem-vindo ao SIGAR — Plataforma Web de Autoatendimento Académico.</p>
 
         </div>
 

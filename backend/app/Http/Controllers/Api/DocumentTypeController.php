@@ -59,7 +59,7 @@ class DocumentTypeController extends Controller
 
                 'message' => 'Erro ao criar tipo de documento.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -114,7 +114,7 @@ class DocumentTypeController extends Controller
 
                 'message' => 'Erro ao actualizar tipo de documento.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -152,7 +152,7 @@ class DocumentTypeController extends Controller
 
                 'message' => 'Erro ao actualizar estado.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 

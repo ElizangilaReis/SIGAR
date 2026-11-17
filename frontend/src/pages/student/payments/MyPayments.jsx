@@ -28,6 +28,8 @@ const [selectedPayment, setSelectedPayment] = useState(null);
 
 const [receiptUrl, setReceiptUrl] = useState(null);
 
+const [confirmingId, setConfirmingId] = useState(null);
+
 useEffect(() => {
     loadPayments();
 }, []);
@@ -53,6 +55,28 @@ async function handleViewReceipt(payment) {
     }
 }
 
+async function handleConfirm(payment) {
+    try {
+        setConfirmingId(payment.id);
+        const result = await paymentService.confirmPayment(payment.id);
+        alert(result.message || 'Pagamento confirmado com sucesso.');
+    } catch (error) {
+        alert(
+            error.response?.data?.message ||
+            'Não foi possível confirmar o pagamento.'
+        );
+    } finally {
+        setConfirmingId(null);
+        loadPayments();
+    }
+}
+
+function formatDate(value) {
+    return value
+        ? new Date(value).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' })
+        : '-';
+}
+
 function handlePrint() {
     if (!receiptUrl) return;
 
@@ -67,16 +91,35 @@ if (loading) {
 }
 
 const filtered = payments.filter(payment =>
-    payment.reference.toLowerCase().includes(search.toLowerCase()) ||
+    String(payment.reference).toLowerCase().includes(search.toLowerCase()) ||
     payment.status.toLowerCase().includes(search.toLowerCase())
 );
+
+const isSimulated = payments.some(payment => payment.is_simulated) || !!newPayment;
 
 return (
     <>
         <div className="dashboard-header">
             <h1>Meus Pagamentos</h1>
-            <p>Consulte todos os pagamentos efectuados.</p>
+            <p>Consulte as referências de pagamento e os recibos.</p>
         </div>
+
+        {isSimulated && (
+            <div
+                style={{
+                    background: '#eff6ff',
+                    border: '1px solid #93c5fd',
+                    borderRadius: 8,
+                    padding: '12px 16px',
+                    marginBottom: 20,
+                    fontSize: 14,
+                }}
+            >
+                <strong>Modo de demonstração:</strong> as referências seguem o formato
+                Multicaixa (entidade, referência e montante), mas o pagamento é confirmado
+                pelo próprio SIGAR, sem ligação à EMIS ou aos bancos.
+            </div>
+        )}
 
         {showNewPayment && newPayment && (
             <div
@@ -111,6 +154,12 @@ return (
 
                 <hr />
 
+                {newPayment.entity && (
+                    <p>
+                        <strong>Entidade:</strong> {newPayment.entity}
+                    </p>
+                )}
+
                 <p>
                     <strong>Referência:</strong> {newPayment.reference}
                 </p>
@@ -120,14 +169,12 @@ return (
                 </p>
 
                 <p>
-                    <strong>Método:</strong> {newPayment.payment_method}
+                    <strong>Método:</strong> {newPayment.payment_method || 'Referência Multicaixa'}
                 </p>
 
                 <p>
                     <strong>Validade:</strong>{' '}
-                    {newPayment.expiry_date
-                        ? new Date(newPayment.expiry_date).toLocaleDateString('pt-PT')
-                        : '-'}
+                    {formatDate(newPayment.expiry_date)}
                 </p>
 
                 <Button
@@ -150,9 +197,10 @@ return (
 
         <Table
     columns={[
-        'Referência',
+        'Entidade / Referência',
         'Documento',
         'Valor',
+        'Validade',
         'Estado',
         'Ações',
     ]}
@@ -160,7 +208,10 @@ return (
     {filtered.length > 0 ? (
         filtered.map(payment => (
             <tr key={payment.id}>
-                <td>{payment.reference}</td>
+                <td>
+                    {payment.entity ? `${payment.entity} / ` : ''}
+                    {payment.reference}
+                </td>
 
                 <td>
                     {payment.document_request?.document_type?.name ||
@@ -170,6 +221,12 @@ return (
 
                 <td>
                     {Number(payment.amount).toLocaleString('pt-PT')} Kz
+                </td>
+
+                <td>
+                    {payment.status === 'Pago'
+                        ? `Pago em ${formatDate(payment.payment_date)}`
+                        : formatDate(payment.expiry_date)}
                 </td>
 
                 <td>
@@ -186,12 +243,12 @@ return (
                         {payment.status === 'Pendente' && (
                             <Button
                                 variant="primary"
-                                onClick={async () => {
-                                    await paymentService.confirmPayment(payment.id);
-                                    loadPayments();
-                                }}
+                                disabled={confirmingId === payment.id}
+                                onClick={() => handleConfirm(payment)}
                             >
-                                Já efectuei o pagamento
+                                {confirmingId === payment.id
+                                    ? 'A confirmar...'
+                                    : 'Já efectuei o pagamento'}
                             </Button>
                         )}
 
@@ -223,7 +280,7 @@ return (
         ))
     ) : (
         <tr>
-            <td colSpan="5" style={{ textAlign: 'center' }}>
+            <td colSpan="6" style={{ textAlign: 'center' }}>
                 Nenhum pagamento encontrado.
             </td>
         </tr>

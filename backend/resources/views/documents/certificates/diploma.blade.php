@@ -5,8 +5,6 @@
 @section('content')
 
 <div style="text-align:center; margin:20px 0;">
-
-```
 <h2
     style="font-size:26px; letter-spacing:2px;"
 >
@@ -14,77 +12,49 @@
     DIPLOMA
 
 </h2>
-```
-
 </div>
 
 <p
     style="text-align:center;"
 >
-
-```
 A Universidade Gregório Semedo,
 ao abrigo das competências conferidas pela legislação aplicável e pelos seus Estatutos,
-```
-
 </p>
 
 <p
     style="text-align:center;"
 >
-
-```
 confere o grau de
-```
-
 </p>
 
 <h2
     style="text-align:center; font-size:24px;"
 >
-
-```
 {{ strtoupper($degree) }}
-```
-
 </h2>
 
 <p
     style="text-align:center;"
 >
-
-```
 a
-```
-
 </p>
 
 <h1
     style="text-align:center; font-size:30px; color:#1e3a8a;"
 >
-
-```
 {{ strtoupper($studentName) }}
-```
-
 </h1>
 
 <p
     style="text-align:center;"
 >
-
-```
 portador do Bilhete de Identidade n.º
 <strong>{{ $bi }}</strong>
-```
-
 </p>
 
 <p
     style="text-align:center;"
 >
-
-```
 por ter concluído com aproveitamento o curso de
 
 <strong>{{ $course }}</strong>,
@@ -92,15 +62,11 @@ por ter concluído com aproveitamento o curso de
 obtendo a classificação final de
 
 <strong>{{ number_format($finalGrade,1) }}</strong> valores.
-```
-
 </p>
 
 <div
     style="margin-top:40px;"
 >
-
-```
 <table
     style="width:100%; border-collapse:collapse;"
 >
@@ -166,28 +132,20 @@ obtendo a classificação final de
     </tr>
 
 </table>
-```
-
 </div>
 
 <div
     style="text-align:center; margin-top:50px;"
 >
-
-```
 <p>
     Luanda,
     {{ $completionDate }}
 </p>
-```
-
 </div>
 
 <div
     style="margin-top:70px;"
 >
-
-```
 <table
     style="width:100%; text-align:center;"
 >
@@ -223,8 +181,6 @@ obtendo a classificação final de
     </tr>
 
 </table>
-```
-
 </div>
 
 @endsection

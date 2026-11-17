@@ -117,7 +117,7 @@ class EmployeeController extends Controller
 
                 'message' => 'Erro ao criar funcionário.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -203,7 +203,7 @@ class EmployeeController extends Controller
 
                 'message' => 'Erro ao actualizar funcionário.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ],500);
 
@@ -238,7 +238,7 @@ class EmployeeController extends Controller
 
                 'message' => 'Erro ao desactivar funcionário.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ],500);
 

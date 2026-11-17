@@ -77,7 +77,7 @@ class PositionController extends Controller
 
                 'message'=>'Erro ao criar cargo.',
 
-                'error'=>$e->getMessage()
+                'error'=>config('app.debug') ? $e->getMessage() : null
 
             ],500);
 
@@ -151,7 +151,7 @@ class PositionController extends Controller
 
                 'message'=>'Erro ao actualizar cargo.',
 
-                'error'=>$e->getMessage()
+                'error'=>config('app.debug') ? $e->getMessage() : null
 
             ],500);
 
@@ -189,7 +189,7 @@ class PositionController extends Controller
 
                 'message'=>'Erro ao eliminar cargo.',
 
-                'error'=>$e->getMessage()
+                'error'=>config('app.debug') ? $e->getMessage() : null
 
             ],500);
 

@@ -20,7 +20,7 @@ const employeeRequestService = {
 
     update(id, data) {
 
-        return api.put(`/document-requests/${id}`, data);
+        return api.put(`/employee/requests/${id}`, data);
 
     },
 

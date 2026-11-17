@@ -46,7 +46,7 @@ class FacultyController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao criar a faculdade.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -88,7 +88,7 @@ class FacultyController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao actualizar a faculdade.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -120,7 +120,7 @@ class FacultyController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao desactivar a faculdade.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }

@@ -107,7 +107,7 @@ export default function AdminDashboard() {
                 </h1>
 
                 <p>
-                    Bem-vindo ao Sistema Integrado de Gestão Académica e Requerimentos.
+                    Bem-vindo ao SIGAR — Plataforma Web de Autoatendimento Académico.
                 </p>
 
             </div>

@@ -114,7 +114,7 @@ class StudentController extends Controller
 
                 'message' => 'Erro ao criar estudante.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -198,7 +198,7 @@ class StudentController extends Controller
 
                 'message' => 'Erro ao actualizar estudante.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -241,7 +241,7 @@ class StudentController extends Controller
 
                 'message' => 'Erro ao desactivar estudante.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -278,7 +278,7 @@ class StudentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Erro ao actualizar o estado.',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }

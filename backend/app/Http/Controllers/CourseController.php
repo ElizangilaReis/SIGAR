@@ -59,7 +59,7 @@ class CourseController extends Controller
 
                 'message' => 'Erro ao criar curso.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -113,7 +113,7 @@ class CourseController extends Controller
 
                 'message' => 'Erro ao actualizar curso.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -155,7 +155,7 @@ class CourseController extends Controller
 
                 'message' => 'Erro ao desactivar curso.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 

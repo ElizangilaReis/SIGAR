@@ -69,7 +69,7 @@ class DepartmentController extends Controller
 
                 'message' => 'Erro ao criar departamento.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -136,7 +136,7 @@ class DepartmentController extends Controller
 
                 'message' => 'Erro ao actualizar departamento.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 
@@ -178,7 +178,7 @@ class DepartmentController extends Controller
 
                 'message' => 'Erro ao desactivar departamento.',
 
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
 
             ], 500);
 

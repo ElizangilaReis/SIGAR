@@ -1,106 +1,134 @@
+
 import api from "./api";
 
 /**
- * Login
- * login = Email ou Número de Estudante
- * password = Palavra-passe ou BI
+ * LOGIN
+ * Estudante: número de estudante
+ * Funcionário: número de funcionário
+ * Administrador: email
  */
 export async function login(login, password) {
-
     try {
-
         const response = await api.post("/login", {
-
             login,
-
             password
-
         });
 
-        localStorage.setItem(
-
-            "token",
-
-            response.data.token
-
-        );
+        localStorage.setItem("token", response.data.token);
 
         localStorage.setItem(
-
             "user",
-
             JSON.stringify(response.data.user)
-
         );
 
         return response.data.user;
 
     } catch (error) {
-
-        throw (
-
+        throw new Error(
             error.response?.data?.message ||
-
             "Erro ao efectuar login."
-
         );
-
     }
-
 }
 
 /**
- * Logout
+ * LOGOUT
  */
 export async function logout() {
-
     try {
-
         await api.post("/logout");
-
-    } catch (e) {
-
-        // ignora caso o token já tenha expirado
-
+    } catch {
+        // Limpa a sessão local mesmo que o token tenha expirado.
+    } finally {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
     }
-
-    localStorage.removeItem("token");
-
-    localStorage.removeItem("user");
-
 }
 
 /**
- * Utilizador autenticado
+ * UTILIZADOR AUTENTICADO
  */
 export function getUser() {
-
-    const user = localStorage.getItem("user");
-
-    return user
-
-        ? JSON.parse(user)
-
-        : null;
-
+    try {
+        const user = localStorage.getItem("user");
+        return user ? JSON.parse(user) : null;
+    } catch {
+        return null;
+    }
 }
 
 /**
- * Está autenticado?
+ * VERIFICAR AUTENTICAÇÃO
  */
 export function isAuthenticated() {
-
     return !!localStorage.getItem("token");
-
 }
 
 /**
- * Papel do utilizador
+ * PERFIL DO UTILIZADOR
  */
 export function getRole() {
+    return getUser()?.role || null;
+}
 
-    const user = getUser();
+/**
+ * SOLICITAR RECUPERAÇÃO DA PALAVRA-PASSE
+ */
+export async function forgotPassword(email) {
+    try {
+        const response = await api.post("/forgot-password", {
+            email
+        });
 
-    return user?.role || null;
+        return response.data;
 
+    } catch (error) {
+        throw new Error(
+            error.response?.data?.message ||
+            "Não foi possível solicitar a recuperação da palavra-passe."
+        );
+    }
+}
+
+/**
+ * REDEFINIR PALAVRA-PASSE
+ */
+export async function resetPassword(data) {
+    try {
+        const response = await api.post("/reset-password", {
+            email: data.email,
+            token: data.token,
+            password: data.password,
+            password_confirmation: data.password_confirmation
+        });
+
+        return response.data;
+
+    } catch (error) {
+        throw new Error(
+            error.response?.data?.message ||
+            "Não foi possível redefinir a palavra-passe."
+        );
+    }
+}
+
+/**
+ * ALTERAR PALAVRA-PASSE DO UTILIZADOR AUTENTICADO
+ */
+export async function changePassword(data) {
+    try {
+        const response = await api.put("/change-password", {
+            current_password: data.current_password,
+            password: data.password,
+            password_confirmation: data.password_confirmation
+        });
+
+        return response.data;
+
+    } catch (error) {
+        throw new Error(
+            error.response?.data?.message ||
+            "Não foi possível alterar a palavra-passe."
+        );
+    }
 }

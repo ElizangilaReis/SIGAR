@@ -40,7 +40,7 @@ const paymentService = {
     },
 
     getReceiptViewUrl(paymentId) {
-        return `${API_URL}/student/payments/${paymentId}/receipt`;
+        return `${api.defaults.baseURL}/student/payments/${paymentId}/receipt`;
     },
 
     async downloadReceipt(paymentId, reference) {

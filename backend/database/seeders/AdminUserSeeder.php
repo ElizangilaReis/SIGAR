@@ -2,43 +2,33 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 
 class AdminUserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Administrador inicial. Os dados podem ser alterados no ficheiro .env
+     * (SIGAR_ADMIN_EMAIL e SIGAR_ADMIN_PASSWORD) antes de executar os seeders.
      */
     public function run(): void
     {
+        $email = env('SIGAR_ADMIN_EMAIL', 'admin@sigar.ao');
+
         User::updateOrCreate(
-
+            ['email' => $email],
             [
-                'email' => 'elisa.trifanica@gmail.com'
-            ],
-
-            [
-                'name' => 'Administradora do Sistema',
-
-                'email' => 'elisa.trifanica@gmail.com',
-
-                'password' => Hash::make('Admin2026!'),
-
+                'name' => 'Administrador do Sistema',
+                'email' => $email,
+                'password' => Hash::make(env('SIGAR_ADMIN_PASSWORD', 'Admin@2026')),
                 'role' => 'admin',
-
-                'bi' => '007333811LA041',
-
-                'phone' => '936420139',
-
-                'birth_date' => '1997-10-28',
-
+                'bi' => '000000000LA000',
+                'phone' => '900000000',
+                'birth_date' => '1990-01-01',
                 'gender' => 'Feminino',
-
                 'status' => 'Activo',
             ]
-
         );
     }
 }

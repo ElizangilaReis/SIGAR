@@ -111,7 +111,7 @@ cursor: 'pointer',
           marginBottom: 18,
         }}
       >
-        Sistema Integrado de Gestão Académica e Registos
+        Plataforma Web de Autoatendimento Académico
       </div>
 
       <h1
@@ -139,7 +139,7 @@ cursor: 'pointer',
         }}
       >
         Validação pública da autenticidade de documentos académicos emitidos
-        eletronicamente através do SIGAR.
+        electronicamente através do SIGAR.
       </p>
     </div>
 
@@ -334,8 +334,8 @@ cursor: 'pointer',
                     fontSize: 14,
                   }}
                 >
-                  Este documento foi emitido eletronicamente e validado
-                  através do Sistema Integrado de Gestão Académica e Registos
+                  Este documento foi emitido electronicamente e validado
+                  através do Plataforma Web de Autoatendimento Académico
                   (SIGAR), garantindo a sua autenticidade, integridade e
                   rastreabilidade.
                 </p>

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import notify from '../utils/notify';
 import { Link } from 'react-router-dom';
 import { login, getRole } from '../services/auth';
 import './Login.css';
@@ -8,6 +9,19 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Aviso deixado pelo sistema (ex.: sessão expirada).
+  // O atraso garante que o contentor de mensagens já está montado.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const notice = sessionStorage.getItem('sigar_login_notice');
+      if (notice) {
+        sessionStorage.removeItem('sigar_login_notice');
+        notify.warning(notice);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();

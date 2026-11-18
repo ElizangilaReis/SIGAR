@@ -21,20 +21,36 @@ api.interceptors.request.use((config) => {
 
 });
 
-// Trata erros de autenticação
+// Trata erros comuns em todos os pedidos
 api.interceptors.response.use(
 
     (response) => response,
 
     (error) => {
 
-        if (error.response?.status === 401 && localStorage.getItem("token")) {
+        const status = error.response?.status;
+
+        // Sessão expirada ou token inválido: volta ao login com aviso.
+        if (status === 401 && localStorage.getItem("token")) {
 
             localStorage.removeItem("token");
             localStorage.removeItem("user");
 
+            sessionStorage.setItem(
+                "sigar_login_notice",
+                "A sua sessão expirou. Inicie sessão novamente."
+            );
+
             window.location.href = "/login";
 
+        }
+
+        // Mensagens claras para erros sem resposta útil do servidor.
+        if (error.response?.data && typeof error.response.data === "object" && !error.response.data.message) {
+            if (status === 403) error.response.data.message = "Não tem permissão para realizar esta operação.";
+            if (status === 404) error.response.data.message = "O registo pedido não foi encontrado.";
+            if (status === 429) error.response.data.message = "Demasiadas tentativas. Aguarde um momento e tente novamente.";
+            if (status >= 500) error.response.data.message = "Erro interno do servidor. Tente novamente dentro de instantes.";
         }
 
         return Promise.reject(error);

@@ -7,6 +7,7 @@ import Select from "../../../components/common/Select/Select";
 import studentService from "../../../services/studentService";
 import documentRequestService from "../../../services/documentRequestService";
 import paymentService from "../../../services/paymentService";
+import notify from "../../../utils/notify";
 
 export default function PaymentForm({
 
@@ -62,6 +63,8 @@ export default function PaymentForm({
 
             console.error(error);
 
+            notify.error(error, "Não foi possível carregar os estudantes.");
+
         }
 
     }
@@ -91,6 +94,8 @@ export default function PaymentForm({
         } catch (error) {
 
             console.error(error);
+
+            notify.error(error, "Não foi possível carregar os pedidos do estudante.");
 
             setRequests([]);
 
@@ -138,6 +143,7 @@ export default function PaymentForm({
 
             await paymentService.create(form);
 
+            notify.success("Pagamento registado com sucesso.");
             onSaved();
 
             onClose();
@@ -145,6 +151,7 @@ export default function PaymentForm({
         } catch (error) {
 
             console.error(error.response?.data || error);
+            notify.error(error, "Não foi possível registar o pagamento.");
 
         } finally {
 

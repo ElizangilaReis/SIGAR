@@ -1,40 +1,25 @@
 import { Outlet } from "react-router-dom";
-import { useState } from "react";
 
 import StudentHeader from "../components/student/Header/StudentHeader";
 import StudentSidebar from "../components/student/Sidebar/StudentSidebar";
+import useShellMenu from "./useShellMenu";
 
-import "./StudentLayout.css";
+import "../components/common/AppShell/AppShell.css";
 
 export default function StudentLayout() {
-
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const menu = useShellMenu();
 
     return (
+        <div className="shell">
+            <StudentSidebar open={menu.open} onClose={menu.close} />
 
-        <div className="layout">
+            <div className="shell-main">
+                <StudentHeader menuOpen={menu.open} onMenuClick={menu.toggle} />
 
-            <StudentSidebar
-                open={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
-            />
-
-            <div className="layout-main">
-
-                <StudentHeader
-                    onMenuClick={() => setSidebarOpen(true)}
-                />
-
-                <main className="layout-content">
-
+                <main className="shell-content layout-content">
                     <Outlet />
-
                 </main>
-
             </div>
-
         </div>
-
     );
-
 }

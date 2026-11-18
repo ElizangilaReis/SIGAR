@@ -7,6 +7,7 @@ import Pagination from "../../../components/common/Pagination/Pagination";
 import Table from "../../../components/common/Table/Table";
 import Loading from "../../../components/common/Loading/Loading";
 import Button from "../../../components/common/Button/Button";
+import notify from "../../../utils/notify";
 
 export default function PaymentReport() {
 
@@ -36,6 +37,8 @@ export default function PaymentReport() {
 
             setPayments(data);
 
+        } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
         } finally {
 
             setLoading(false);

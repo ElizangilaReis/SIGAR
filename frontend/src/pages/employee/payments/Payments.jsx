@@ -7,6 +7,7 @@ import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Table from "../../../components/common/Table/Table";
 import Badge from "../../../components/common/Badge/Badge";
 import Button from "../../../components/common/Button/Button";
+import notify from "../../../utils/notify";
 
 export default function Payments() {
 
@@ -32,6 +33,8 @@ export default function Payments() {
 
             setPayments(data);
 
+        } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
         } finally {
 
             setLoading(false);
@@ -41,11 +44,13 @@ export default function Payments() {
     }
 
     async function confirmPayment(payment) {
-
-        await paymentService.changeStatus(payment.id, "Pago");
-
-        loadPayments();
-
+        try {
+            await paymentService.changeStatus(payment.id, "Pago");
+            notify.success(`Pagamento ${payment.reference} confirmado.`);
+            loadPayments();
+        } catch (error) {
+            notify.error(error, "Não foi possível confirmar o pagamento.");
+        }
     }
 
     if (loading) {

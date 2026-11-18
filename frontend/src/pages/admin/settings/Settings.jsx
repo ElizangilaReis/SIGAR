@@ -9,6 +9,7 @@ import Loading from "../../../components/common/Loading/Loading";
 import settingsService from "../../../services/settingsService";
 
 import "./Settings.css";
+import notify from "../../../utils/notify";
 
 export default function Settings() {
 
@@ -66,6 +67,8 @@ export default function Settings() {
 
             console.error(error);
 
+            notify.error(error, "Não foi possível carregar as configurações.");
+
         } finally {
 
             setLoading(false);
@@ -110,13 +113,13 @@ export default function Settings() {
 
             await loadSettings();
 
-            alert("Logótipo actualizado com sucesso.");
+            notify.success("Logótipo actualizado com sucesso.");
 
         } catch (error) {
 
             console.error(error);
 
-            alert("Erro ao actualizar o logótipo.");
+            notify.error(error, "Erro ao actualizar o logótipo.");
 
         }
 
@@ -132,13 +135,13 @@ export default function Settings() {
 
             await settingsService.update(form);
 
-            alert("Configurações guardadas com sucesso.");
+            notify.success("Configurações guardadas com sucesso.");
 
         } catch (error) {
 
             console.error(error);
 
-            alert("Erro ao guardar as configurações.");
+            notify.error(error, "Erro ao guardar as configurações.");
 
         } finally {
 

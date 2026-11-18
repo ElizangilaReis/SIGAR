@@ -4,6 +4,7 @@ import Loading from "../../../components/common/Loading/Loading";
 import Button from "../../../components/common/Button/Button";
 
 import studentService from "../../../services/studentService";
+import notify from "../../../utils/notify";
 
 export default function Profile(){
 
@@ -27,7 +28,9 @@ export default function Profile(){
 
             setStudent(data);
 
-        }finally{
+        }catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
+        } finally{
 
             setLoading(false);
 

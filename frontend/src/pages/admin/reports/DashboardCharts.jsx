@@ -35,7 +35,7 @@ export default function DashboardCharts({ charts }) {
         return number;
     }
 
-    function MonthlyChart({
+    function renderMonthlyChart({
         title,
         data,
         emptyMessage
@@ -116,17 +116,17 @@ export default function DashboardCharts({ charts }) {
     return (
         <div className="dashboard-charts">
 
-            <MonthlyChart
-                title="Pagamentos por Mês"
-                data={payments}
-                emptyMessage="Não existem dados de pagamentos."
-            />
+            {renderMonthlyChart({
+                title: "Pagamentos por Mês",
+                data: payments,
+                emptyMessage: "Não existem dados de pagamentos."
+            })}
 
-            <MonthlyChart
-                title="Pedidos por Mês"
-                data={requests}
-                emptyMessage="Não existem dados de pedidos."
-            />
+            {renderMonthlyChart({
+                title: "Pedidos por Mês",
+                data: requests,
+                emptyMessage: "Não existem dados de pedidos."
+            })}
 
         </div>
     );

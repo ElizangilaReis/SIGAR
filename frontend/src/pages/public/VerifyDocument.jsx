@@ -38,7 +38,7 @@ try {
   setLoading(true);
   const data = await verificationService.verify(value);
   setResult(data);
-} catch (error) {
+} catch {
   setResult({
     valid: false,
     message: 'Documento inválido ou inexistente.',

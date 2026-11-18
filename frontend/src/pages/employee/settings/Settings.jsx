@@ -4,6 +4,7 @@ import { logout } from "../../../services/auth";
 
 import Button from "../../../components/common/Button/Button";
 import Select from "../../../components/common/Select/Select";
+import notify from "../../../utils/notify";
 
 export default function Settings() {
 
@@ -23,7 +24,7 @@ export default function Settings() {
 
     function handleSave() {
 
-        alert("Configurações guardadas com sucesso.");
+        notify.success("Configurações guardadas com sucesso.");
 
     }
 

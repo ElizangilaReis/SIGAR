@@ -4,6 +4,7 @@ import notificationService from '../../../services/notificationService';
 
 import Loading from '../../../components/common/Loading/Loading';
 import Badge from '../../../components/common/Badge/Badge';
+import notify from "../../../utils/notify";
 
 export default function Notifications() {
 
@@ -27,7 +28,9 @@ async function loadNotifications() {
 
         setNotifications(data);
 
-    } finally {
+    } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
+        } finally {
 
         setLoading(false);
 

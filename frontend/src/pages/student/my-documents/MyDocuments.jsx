@@ -8,6 +8,7 @@ import Button from '../../../components/common/Button/Button';
 import Table from '../../../components/common/Table/Table';
 
 import './MyDocuments.css';
+import notify from "../../../utils/notify";
 
 export default function MyDocuments() {
 
@@ -39,6 +40,8 @@ async function loadDocuments() {
 
         console.error(error);
 
+            notify.error(error, "Não foi possível carregar os seus documentos.");
+
         setDocuments([]);
 
     } finally {
@@ -62,7 +65,7 @@ async function handleView(document) {
 
         console.error(error);
 
-        alert('Não foi possível abrir o documento.');
+        notify.error(error, "Não foi possível abrir o documento.");
 
     }
 }

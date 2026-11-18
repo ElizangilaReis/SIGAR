@@ -8,6 +8,7 @@ import Table from "../../../components/common/Table/Table";
 import Badge from "../../../components/common/Badge/Badge";
 
 import "./Dashboard.css";
+import notify from "../../../utils/notify";
 
 export default function EmployeeDashboard() {
   const [loading, setLoading] = useState(true);
@@ -22,7 +23,9 @@ export default function EmployeeDashboard() {
       setLoading(true);
       const data = await employeeDashboardService.getDashboard();
       setDashboard(data);
-    } finally {
+    } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
+        } finally {
       setLoading(false);
     }
   }

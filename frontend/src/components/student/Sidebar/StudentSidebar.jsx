@@ -1,88 +1,55 @@
-import { NavLink } from "react-router-dom";
+import {
+    FaHome,
+    FaBell,
+    FaClipboardList,
+    FaFileMedical,
+    FaFolderOpen,
+    FaMoneyBillWave,
+    FaUser,
+    FaCog,
+} from "react-icons/fa";
+
+import AppSidebar from "../../common/AppShell/AppSidebar";
 import { logout } from "../../../services/auth";
 
-import "./StudentSidebar.css";
+const sections = [
+    {
+        items: [
+            { to: "/dashboard", label: "Dashboard", icon: <FaHome />, end: true },
+            { to: "/dashboard/notifications", label: "Notificações", icon: <FaBell /> },
+        ],
+    },
+    {
+        title: "Serviços",
+        items: [
+            { to: "/dashboard/documents", label: "Solicitar documento", icon: <FaFileMedical /> },
+            { to: "/dashboard/requests", label: "Meus pedidos", icon: <FaClipboardList /> },
+            { to: "/dashboard/payments", label: "Pagamentos", icon: <FaMoneyBillWave /> },
+            { to: "/dashboard/my-documents", label: "Meus documentos", icon: <FaFolderOpen /> },
+        ],
+    },
+    {
+        title: "Conta",
+        items: [
+            { to: "/dashboard/profile", label: "Perfil", icon: <FaUser /> },
+            { to: "/dashboard/settings", label: "Configurações", icon: <FaCog /> },
+        ],
+    },
+];
 
 export default function StudentSidebar({ open, onClose }) {
-
     async function handleLogout() {
-
         await logout();
-
         window.location.href = "/login";
-
     }
 
     return (
-
-        <>
-
-            {open && (
-                <div
-                    className="sidebar-overlay"
-                    onClick={onClose}
-                />
-            )}
-
-            <aside className={`sidebar ${open ? "open" : ""}`}>
-
-                <div>
-
-                    <div className="sidebar-logo">
-
-                        <h2>SIGAR</h2>
-
-                    </div>
-
-                    <nav>
-
-                        <NavLink to="/dashboard" end onClick={onClose}>
-                            Dashboard
-                        </NavLink>
-
-                        <NavLink to="/dashboard/notifications" onClick={onClose}>
-                            Notificações
-                        </NavLink>
-
-                        <NavLink to="/dashboard/requests" onClick={onClose}>
-                            Pedidos
-                        </NavLink>
-
-                        <NavLink to="/dashboard/documents" onClick={onClose}>
-                            Documentos
-                        </NavLink>
-
-                        <NavLink to="/dashboard/my-documents" onClick={onClose}>
-                            Meus Documentos
-                        </NavLink>
-
-                        <NavLink to="/dashboard/payments" onClick={onClose}>
-                            Pagamentos
-                        </NavLink>
-
-                        <NavLink to="/dashboard/profile" onClick={onClose}>
-                            Perfil
-                        </NavLink>
-
-                        <NavLink to="/dashboard/settings" onClick={onClose}>
-                            Configurações
-                        </NavLink>
-
-                    </nav>
-
-                </div>
-
-                <button
-                    className="logout-btn"
-                    onClick={handleLogout}
-                >
-                    Terminar Sessão
-                </button>
-
-            </aside>
-
-        </>
-
+        <AppSidebar
+            open={open}
+            onClose={onClose}
+            subtitle="Área do Estudante"
+            sections={sections}
+            onLogout={handleLogout}
+        />
     );
-
 }

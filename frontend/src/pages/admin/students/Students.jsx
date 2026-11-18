@@ -13,6 +13,7 @@ import Loading from "../../../components/common/Loading/Loading";
 import ConfirmDialog from "../../../components/common/ConfirmDialog/ConfirmDialog";
 
 import StudentForm from "./StudentForm";
+import notify from "../../../utils/notify";
 
 export default function Students() {
 
@@ -33,7 +34,7 @@ export default function Students() {
     const [studentAction, setStudentAction] = useState("");
 
     const [systemMessage, setSystemMessage] = useState("");
-    const [messageType, setMessageType] = useState("success");
+    const [messageType] = useState("success");
 
     const perPage = 10;
 
@@ -61,9 +62,9 @@ export default function Students() {
         message,
         type = "success"
     ) {
-
-        setSystemMessage(message);
-        setMessageType(type);
+        // Mensagem do sistema no canto do ecrã.
+        if (type === "success") notify.success(message);
+        else notify.error(message);
     }
 
 

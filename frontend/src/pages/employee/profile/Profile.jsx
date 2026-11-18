@@ -5,6 +5,7 @@ import employeeService from "../../../services/employeeService";
 import Loading from "../../../components/common/Loading/Loading";
 import Input from "../../../components/common/Input/Input";
 import Button from "../../../components/common/Button/Button";
+import notify from "../../../utils/notify";
 
 export default function Profile() {
 
@@ -70,6 +71,8 @@ export default function Profile() {
 
             });
 
+        } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
         } finally {
 
             setLoading(false);
@@ -106,11 +109,11 @@ export default function Profile() {
 
             });
 
-            alert("Perfil actualizado com sucesso.");
+            notify.success("Perfil actualizado com sucesso.");
 
-        } catch {
+        } catch (error) {
 
-            alert("Erro ao actualizar perfil.");
+            notify.error(error, "Erro ao actualizar perfil.");
 
         } finally {
 
@@ -196,7 +199,7 @@ export default function Profile() {
 
                         display: "grid",
 
-                        gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
 
                         gap: 20
 

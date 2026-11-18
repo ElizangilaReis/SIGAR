@@ -1,0 +1,47 @@
+/* Mensagens do sistema (react-toastify) com o visual sóbrio do SIGAR */
+.Toastify__toast-container {
+    --toastify-font-family: inherit;
+    --toastify-toast-width: 380px;
+    --toastify-toast-min-height: 56px;
+    --toastify-toast-bd-radius: 10px;
+    --toastify-color-success: #15803d;
+    --toastify-color-error: #b91c1c;
+    --toastify-color-warning: #b45309;
+    --toastify-color-info: #1d4ed8;
+    z-index: 10000;
+}
+
+.Toastify__toast {
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-left-width: 4px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    color: #1e293b;
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.Toastify__toast--success { border-left-color: #15803d; }
+.Toastify__toast--error { border-left-color: #b91c1c; }
+.Toastify__toast--warning { border-left-color: #b45309; }
+.Toastify__toast--info { border-left-color: #1d4ed8; }
+
+@media (max-width: 480px) {
+    .Toastify__toast-container {
+        width: auto;
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        padding: 0;
+    }
+
+    .Toastify__toast {
+        margin-bottom: 8px;
+        border-radius: 10px;
+    }
+}
+
+/* No ecrã largo as mensagens aparecem abaixo do header, sem tapar o botão Sair */
+@media (min-width: 481px) {
+    .Toastify__toast-container--top-right { top: 78px; right: 18px; }
+}

@@ -27,7 +27,7 @@ export default function Select({
             >
 
                 <option value="">
-                    Selecione...
+                    Seleccione...
                 </option>
 
                 {options.map(option => (

@@ -8,6 +8,7 @@ import StatCard from '../../../components/common/StatCard/StatCard';
 import Badge from '../../../components/common/Badge/Badge';
 
 import './Dashboard.css';
+import notify from "../../../utils/notify";
 
 export default function Dashboard() {
 
@@ -37,7 +38,9 @@ async function loadDashboard() {
 
         setNotifications(notificationData.slice(0, 5));
 
-    } finally {
+    } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
+        } finally {
 
         setLoading(false);
 

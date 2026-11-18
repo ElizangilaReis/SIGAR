@@ -1,5 +1,6 @@
 
 import api from "./api";
+import { errorMessage } from "../utils/notify";
 
 /**
  * LOGIN
@@ -25,8 +26,7 @@ export async function login(login, password) {
 
     } catch (error) {
         throw new Error(
-            error.response?.data?.message ||
-            "Erro ao efectuar login."
+            errorMessage(error, "Erro ao efectuar login.")
         );
     }
 }

@@ -10,6 +10,7 @@ import TextArea from "../../../components/common/TextArea/TextArea";
 import Button from "../../../components/common/Button/Button";
 
 import "./RequestDocuments.css";
+import notify from "../../../utils/notify";
 
 export default function RequestDocuments() {
     const navigate = useNavigate();
@@ -34,6 +35,8 @@ export default function RequestDocuments() {
             const data = await documentTypeService.active();
 
             setDocumentTypes(data);
+        } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
         } finally {
             setLoading(false);
         }
@@ -54,6 +57,7 @@ export default function RequestDocuments() {
 
             const result = await studentRequestService.create(form);
 
+
             navigate(
                 "/dashboard/payments",
                 {
@@ -62,10 +66,7 @@ export default function RequestDocuments() {
             );
 
         } catch (error) {
-            alert(
-                error.response?.data?.message ||
-                "Erro ao efectuar o pedido."
-            );
+            notify.error(error, "Erro ao efectuar o pedido.");
         } finally {
             setSaving(false);
         }
@@ -102,16 +103,10 @@ export default function RequestDocuments() {
                         name="document_type_id"
                         value={form.document_type_id}
                         onChange={handleChange}
-                        options={[
-                            {
-                                value: "",
-                                label: "Seleccione..."
-                            },
-                            ...documentTypes.map(item => ({
-                                value: item.id,
-                                label: item.name
-                            }))
-                        ]}
+                        options={documentTypes.map(item => ({
+                            value: item.id,
+                            label: `${item.name} — ${item.price} Kz`
+                        }))}
                     />
 
                     {selectedDocument && (

@@ -1,11 +1,25 @@
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 import AppRoutes from "./routes";
-import { AuthProvider } from "./context/AuthContext";
+import "./styles/toast.css";
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
-  );
-}
+    return (
+        <>
+            <AppRoutes />
 
+            <ToastContainer
+                position="top-right"
+                autoClose={4000}
+                newestOnTop
+                closeOnClick
+                pauseOnHover
+                draggable={false}
+                limit={4}
+                theme="light"
+                hideProgressBar
+            />
+        </>
+    );
+}

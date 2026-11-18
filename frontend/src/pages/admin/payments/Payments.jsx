@@ -11,6 +11,7 @@ import Button from "../../../components/common/Button/Button";
 
 import PaymentForm from "./PaymentForm";
 import PaymentDetails from "./PaymentDetails";
+import notify from "../../../utils/notify";
 
 export default function Payments() {
     const [payments, setPayments] = useState([]);
@@ -57,6 +58,8 @@ export default function Payments() {
                 "Erro ao carregar pagamentos:",
                 error.response?.data || error
             );
+
+            notify.error(error, "Não foi possível carregar os pagamentos.");
 
             setPayments([]);
         } finally {

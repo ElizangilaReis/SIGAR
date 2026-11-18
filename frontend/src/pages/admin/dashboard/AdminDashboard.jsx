@@ -7,6 +7,7 @@ import Loading from "../../../components/common/Loading/Loading";
 import StatCard from "../../../components/common/StatCard/StatCard";
 
 import "./AdminDashboard.css";
+import notify from "../../../utils/notify";
 
 export default function AdminDashboard() {
 
@@ -60,6 +61,8 @@ export default function AdminDashboard() {
                 "Erro ao carregar dashboard:",
                 error
             );
+
+            notify.error(error, "Não foi possível carregar o dashboard.");
 
         } finally {
 

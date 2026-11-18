@@ -7,6 +7,7 @@ import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Table from "../../../components/common/Table/Table";
 import Badge from "../../../components/common/Badge/Badge";
 import Button from "../../../components/common/Button/Button";
+import notify from "../../../utils/notify";
 
 export default function ReadyDocuments() {
 
@@ -32,6 +33,8 @@ export default function ReadyDocuments() {
 
             setDocuments(data);
 
+        } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
         } finally {
 
             setLoading(false);
@@ -60,13 +63,15 @@ export default function ReadyDocuments() {
 
             );
 
+            notify.success("Documento marcado como entregue.");
+
             await loadDocuments();
 
         } catch (error) {
 
             console.error(error.response?.data);
 
-            alert("Erro ao entregar documento.");
+            notify.error(error, "Erro ao entregar documento.");
 
         }
 

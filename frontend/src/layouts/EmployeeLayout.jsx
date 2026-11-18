@@ -1,37 +1,25 @@
 import { Outlet } from "react-router-dom";
-import { useState } from "react";
 
 import EmployeeHeader from "../components/employee/Header/EmployeeHeader";
 import EmployeeSidebar from "../components/employee/Sidebar/EmployeeSidebar";
+import useShellMenu from "./useShellMenu";
 
-import "./EmployeeLayout.css";
+import "../components/common/AppShell/AppShell.css";
 
 export default function EmployeeLayout() {
-
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const menu = useShellMenu();
 
     return (
-        <div className="layout">
+        <div className="shell">
+            <EmployeeSidebar open={menu.open} onClose={menu.close} />
 
-            <EmployeeSidebar
-                open={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
-            />
+            <div className="shell-main">
+                <EmployeeHeader menuOpen={menu.open} onMenuClick={menu.toggle} />
 
-            <div className="layout-main">
-
-                <EmployeeHeader
-                    onMenuClick={() => setSidebarOpen(true)}
-                />
-
-                <main className="layout-content">
-
+                <main className="shell-content layout-content">
                     <Outlet />
-
                 </main>
-
             </div>
-
         </div>
     );
 }

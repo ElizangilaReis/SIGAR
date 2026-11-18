@@ -13,6 +13,7 @@ import Loading from "../../../components/common/Loading/Loading";
 import ConfirmDialog from "../../../components/common/ConfirmDialog/ConfirmDialog";
 
 import EmployeeForm from "./EmployeeForm";
+import notify from "../../../utils/notify";
 
 export default function Employees() {
     const [employees, setEmployees] = useState([]);
@@ -32,7 +33,7 @@ export default function Employees() {
     const [employeeAction, setEmployeeAction] = useState("");
 
     const [systemMessage, setSystemMessage] = useState("");
-    const [messageType, setMessageType] = useState("success");
+    const [messageType] = useState("success");
 
     const perPage = 10;
 
@@ -95,7 +96,7 @@ export default function Employees() {
                     ? positionsData
                     : []
             );
-        } catch (error) {
+        } catch {
             showMessage(
                 "Não foi possível carregar os dados dos funcionários.",
                 "error"
@@ -112,8 +113,9 @@ export default function Employees() {
     */
 
     function showMessage(message, type = "success") {
-        setSystemMessage(message);
-        setMessageType(type);
+        // Mensagem do sistema no canto do ecrã.
+        if (type === "success") notify.success(message);
+        else notify.error(message);
     }
 
     /*

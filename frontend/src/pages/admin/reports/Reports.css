@@ -219,3 +219,9 @@
         font-size: 10px;
     }
 }
+/* Botões de exportação: quebram linha em ecrãs estreitos */
+.report-actions { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 20px; }
+@media (max-width:480px) { .report-actions > * { flex:1 1 calc(50% - 10px); } }
+/* Separadores dos relatórios: deslizam na horizontal em ecrãs estreitos */
+.report-tabs { max-width:100%; overflow-x:auto; scrollbar-width:thin; }
+.report-tabs > * { flex-shrink:0; }

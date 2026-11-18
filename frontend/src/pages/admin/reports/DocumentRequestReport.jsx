@@ -7,6 +7,7 @@ import Pagination from "../../../components/common/Pagination/Pagination";
 import Table from "../../../components/common/Table/Table";
 import Loading from "../../../components/common/Loading/Loading";
 import Button from "../../../components/common/Button/Button";
+import notify from "../../../utils/notify";
 
 export default function DocumentRequestReport() {
     const [requests, setRequests] = useState([]);
@@ -42,6 +43,8 @@ export default function DocumentRequestReport() {
                 "Erro ao carregar relatório de pedidos:",
                 error
             );
+
+            notify.error(error, "Não foi possível carregar o relatório de pedidos.");
 
             setRequests([]);
 
@@ -110,12 +113,14 @@ export default function DocumentRequestReport() {
             setExporting(true);
 
             await reportService.exportRequestsPdf();
+            notify.success("Relatório PDF gerado.");
 
         } catch (error) {
             console.error(
                 "Erro ao exportar pedidos em PDF:",
                 error
             );
+            notify.error(error, "Não foi possível exportar o relatório em PDF.");
 
         } finally {
             setExporting(false);
@@ -127,12 +132,14 @@ export default function DocumentRequestReport() {
             setExporting(true);
 
             await reportService.exportRequestsExcel();
+            notify.success("Relatório Excel gerado.");
 
         } catch (error) {
             console.error(
                 "Erro ao exportar pedidos em Excel:",
                 error
             );
+            notify.error(error, "Não foi possível exportar o relatório em Excel.");
 
         } finally {
             setExporting(false);

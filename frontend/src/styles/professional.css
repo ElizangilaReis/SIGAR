@@ -1,7 +1,7 @@
 /* SIGAR — camada visual institucional partilhada. Mantém as classes dos módulos existentes. */
-:root { --sigar-navy:#102b4e; --sigar-blue:#1558ad; --sigar-gold:#c79a45; --sigar-shadow:0 10px 30px rgba(18,42,77,.075); --sigar-radius:14px; }
+:root { --sigar-navy:#102b4e; --sigar-blue:#1558ad; --sigar-gold:#c79a45; --sigar-shadow:0 1px 3px rgba(16,24,40,.06); --sigar-radius:10px; }
 body { background:var(--bg); }
-main, .admin-content, .layout-content { min-width:0; }
+main, .shell-content { min-width:0; }
 .admin-content, .layout-content { width:100%; }
 .admin-content > *, .layout-content > * { max-width:1600px; }
 h1,h2,h3 { letter-spacing:-.025em; line-height:1.25; }
@@ -22,7 +22,7 @@ input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus-visible,
 .theme-dark .table-container,.theme-dark .card,.theme-dark .settings-card,.theme-dark .dashboard-card { background:var(--surface); }
 .theme-dark .table th,.theme-dark .table td { color:var(--text); }
 .theme-dark .table thead,.theme-dark .table tbody tr:hover { background:var(--surface-secondary); }
-@media (max-width:768px) { .table th,.table td { padding:10px 12px; } .admin-content,.layout-content { overflow-wrap:anywhere; } }
+@media (max-width:768px) { .table th,.table td { padding:10px 12px; } }
 /* Ecrãs de recuperação de conta */
 .auth-recovery { min-height:100vh; display:grid; grid-template-columns:minmax(0,1fr) minmax(340px,520px); background:var(--bg); }
 .auth-recovery__brand { background:linear-gradient(145deg,#0d294b,#164f91 75%,#2063ae); color:white; padding:clamp(32px,7vw,100px); display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden; }
@@ -46,3 +46,12 @@ input:not([type=checkbox]):not([type=radio]):focus-visible,select:focus-visible,
 .auth-recovery__notice--success { background:#ecfdf3;color:#166534; }
 .auth-recovery__back { display:inline-flex;margin-top:25px;font-weight:650; }
 @media(max-width:850px) { .auth-recovery { grid-template-columns:1fr; } .auth-recovery__brand { padding:34px 24px; } .auth-recovery__brand h1 { font-size:2rem; } .auth-recovery__panel { padding:24px 16px 40px; } }
+/* Rede de segurança para ecrãs estreitos: itens de grelhas/flex não alargam a página */
+.shell-content [class*="grid"] > *, .shell-content [class*="container"] > * { min-width:0; }
+.shell-content .table-container, .shell-content .dashboard-section { max-width:100%; overflow-x:auto; }
+/* Tabelas: em ecrãs estreitos fazem scroll horizontal dentro do cartão, em vez de partir as palavras letra a letra */
+.shell-content .table-container table, .shell-content .dashboard-section table { min-width:720px; }
+.shell-content table th, .shell-content table td { overflow-wrap:normal; word-break:normal; }
+.shell-content table td button, .shell-content table td a, .shell-content button { white-space:nowrap; }
+.shell-content .table-container, .shell-content [class*="table-wrapper"] { -webkit-overflow-scrolling:touch; }
+@media (min-width:1101px) { .shell-content .table-container table, .shell-content .dashboard-section table { min-width:0; } }

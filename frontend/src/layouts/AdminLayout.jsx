@@ -1,44 +1,25 @@
-import { useState } from "react";
 import { Outlet } from "react-router-dom";
 
-import Sidebar from "../components/admin/Sidebar/Sidebar";
 import Header from "../components/admin/Header/Header";
+import Sidebar from "../components/admin/Sidebar/Sidebar";
+import useShellMenu from "./useShellMenu";
 
-import "./AdminLayout.css";
+import "../components/common/AppShell/AppShell.css";
 
 export default function AdminLayout() {
-  const [menuOpen, setMenuOpen] = useState(false);
+    const menu = useShellMenu();
 
-  function toggleMenu() {
-    setMenuOpen((prev) => !prev);
-  }
+    return (
+        <div className="shell">
+            <Sidebar menuOpen={menu.open} closeMenu={menu.close} />
 
-  function closeMenu() {
-    setMenuOpen(false);
-  }
+            <div className="shell-main">
+                <Header menuOpen={menu.open} toggleMenu={menu.toggle} />
 
-  return (
-    <div className="admin-layout">
-
-      <Sidebar
-        menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
-        closeMenu={closeMenu}
-      />
-
-      <div className="admin-main">
-
-        <Header
-          menuOpen={menuOpen}
-          toggleMenu={toggleMenu}
-        />
-
-        <main className="admin-content">
-          <Outlet />
-        </main>
-
-      </div>
-
-    </div>
-  );
+                <main className="shell-content admin-content">
+                    <Outlet />
+                </main>
+            </div>
+        </div>
+    );
 }

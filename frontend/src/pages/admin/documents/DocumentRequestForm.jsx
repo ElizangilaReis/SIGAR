@@ -9,6 +9,7 @@ import studentService from "../../../services/studentService";
 import employeeService from "../../../services/employeeService";
 import documentTypeService from "../../../services/documentTypeService";
 import documentRequestService from "../../../services/documentRequestService";
+import notify from "../../../utils/notify";
 
 export default function DocumentRequestForm({
 
@@ -121,6 +122,8 @@ export default function DocumentRequestForm({
 
             console.error(error.response?.data || error);
 
+            notify.error(error, "Não foi possível carregar os dados do formulário.");
+
             setStudents([]);
 
             setEmployees([]);
@@ -167,6 +170,7 @@ export default function DocumentRequestForm({
 
             }
 
+            notify.success(request ? "Pedido actualizado com sucesso." : "Pedido registado com sucesso.");
             onSaved();
 
             onClose();
@@ -174,6 +178,7 @@ export default function DocumentRequestForm({
         } catch (error) {
 
             console.error(error.response?.data || error);
+            notify.error(error, "Não foi possível guardar o pedido.");
 
         } finally {
 

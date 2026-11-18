@@ -9,6 +9,7 @@ import Table from '../../../components/common/Table/Table';
 import Badge from '../../../components/common/Badge/Badge';
 import Button from '../../../components/common/Button/Button';
 import Modal from '../../../components/common/Modal/Modal';
+import notify from "../../../utils/notify";
 
 export default function MyPayments() {
 
@@ -39,7 +40,9 @@ async function loadPayments() {
         setLoading(true);
         const data = await paymentService.myPayments();
         setPayments(data);
-    } finally {
+    } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
+        } finally {
         setLoading(false);
     }
 }
@@ -51,7 +54,7 @@ async function handleViewReceipt(payment) {
         setSelectedPayment(payment);
     } catch (error) {
         console.error(error);
-        alert('Não foi possível abrir o recibo.');
+        notify.error(error, "Não foi possível abrir o recibo.");
     }
 }
 
@@ -59,12 +62,9 @@ async function handleConfirm(payment) {
     try {
         setConfirmingId(payment.id);
         const result = await paymentService.confirmPayment(payment.id);
-        alert(result.message || 'Pagamento confirmado com sucesso.');
+        notify.success(result.message || "Pagamento confirmado com sucesso.");
     } catch (error) {
-        alert(
-            error.response?.data?.message ||
-            'Não foi possível confirmar o pagamento.'
-        );
+        notify.error(error, "Não foi possível confirmar o pagamento.");
     } finally {
         setConfirmingId(null);
         loadPayments();
@@ -181,7 +181,7 @@ return (
                     variant="secondary"
                     onClick={() => {
                         navigator.clipboard.writeText(newPayment.reference);
-                        alert('Referência copiada.');
+                        notify.success("Referência copiada.");
                     }}
                 >
                     Copiar referência

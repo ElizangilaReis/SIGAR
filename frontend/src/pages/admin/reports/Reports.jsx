@@ -15,6 +15,7 @@ import DocumentRequestReport from "./DocumentRequestReport";
 import PaymentReport from "./PaymentReport";
 
 import "./Reports.css";
+import notify from "../../../utils/notify";
 
 export default function Reports() {
     const [loading, setLoading] = useState(true);
@@ -50,38 +51,14 @@ export default function Reports() {
                 error
             );
 
+            notify.error(error, "Não foi possível carregar os relatórios.");
+
             setDashboard(null);
             setCharts(null);
 
         } finally {
             setLoading(false);
         }
-    }
-
-    function formatAmount(amount) {
-        if (
-            amount === null ||
-            amount === undefined ||
-            amount === ""
-        ) {
-            return "0 Kz";
-        }
-
-        const normalizedAmount =
-            typeof amount === "string"
-                ? amount.replace(",", ".").trim()
-                : amount;
-
-        const value = Number(normalizedAmount);
-
-        if (!Number.isFinite(value)) {
-            return "0 Kz";
-        }
-
-        return `${value.toLocaleString("pt-PT", {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 2
-        })} Kz`;
     }
 
     function normalizeDashboard(data) {
@@ -107,11 +84,14 @@ export default function Reports() {
     async function handleExport(exportFunction) {
         try {
             await exportFunction();
+            notify.success("Relatório gerado.");
         } catch (error) {
             console.error(
                 "Erro ao exportar relatório:",
                 error
             );
+
+            notify.error(error, "Não foi possível exportar o relatório.");
         }
     }
 

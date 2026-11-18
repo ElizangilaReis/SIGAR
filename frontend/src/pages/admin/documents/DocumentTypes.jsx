@@ -11,6 +11,7 @@ import Loading from "../../../components/common/Loading/Loading";
 import ConfirmDialog from "../../../components/common/ConfirmDialog/ConfirmDialog";
 
 import DocumentTypeForm from "./DocumentTypeForm";
+import notify from "../../../utils/notify";
 
 export default function DocumentTypes() {
 
@@ -52,7 +53,7 @@ export default function DocumentTypes() {
 
             console.error(error.response?.data || error);
 
-            alert("Erro ao carregar documentos.");
+            notify.error(error, "Erro ao carregar documentos.");
 
         } finally {
 
@@ -85,6 +86,7 @@ export default function DocumentTypes() {
             }
 
             await loadData();
+            notify.success(selectedDocument ? "Tipo de documento actualizado." : "Tipo de documento criado.");
 
             setOpenForm(false);
 
@@ -94,7 +96,7 @@ export default function DocumentTypes() {
 
             console.error(error.response?.data || error);
 
-            alert("Erro ao guardar documento.");
+            notify.error(error, "Erro ao guardar documento.");
 
         } finally {
 
@@ -121,6 +123,7 @@ export default function DocumentTypes() {
             );
 
             await loadData();
+            notify.success(active ? "Tipo de documento activado." : "Tipo de documento desactivado.");
 
             setConfirmOpen(false);
 
@@ -130,7 +133,7 @@ export default function DocumentTypes() {
 
             console.error(error.response?.data || error);
 
-            alert("Erro ao alterar estado.");
+            notify.error(error, "Erro ao alterar estado.");
 
         } finally {
 

@@ -1,73 +1,51 @@
-import { NavLink } from "react-router-dom";
+import {
+    FaHome,
+    FaClipboardList,
+    FaMoneyBillWave,
+    FaFileSignature,
+    FaChartBar,
+    FaUser,
+    FaCog,
+} from "react-icons/fa";
+
+import AppSidebar from "../../common/AppShell/AppSidebar";
 import { logout } from "../../../services/auth";
 
-import "./EmployeeSidebar.css";
+const sections = [
+    {
+        items: [{ to: "/employee", label: "Dashboard", icon: <FaHome />, end: true }],
+    },
+    {
+        title: "Atendimento",
+        items: [
+            { to: "/employee/requests", label: "Pedidos", icon: <FaClipboardList /> },
+            { to: "/employee/payments", label: "Pagamentos", icon: <FaMoneyBillWave /> },
+            { to: "/employee/documents", label: "Documentos prontos", icon: <FaFileSignature /> },
+            { to: "/employee/reports", label: "Relatórios", icon: <FaChartBar /> },
+        ],
+    },
+    {
+        title: "Conta",
+        items: [
+            { to: "/employee/profile", label: "Perfil", icon: <FaUser /> },
+            //{ to: "/employee/settings", label: "Configurações", icon: <FaCog /> },
+        ],
+    },
+];
 
 export default function EmployeeSidebar({ open, onClose }) {
-
     async function handleLogout() {
         await logout();
         window.location.href = "/login";
     }
 
     return (
-        <>
-            {open && (
-                <div
-                    className="employee-sidebar-overlay"
-                    onClick={onClose}
-                />
-            )}
-
-            <aside className={`employee-sidebar ${open ? "open" : ""}`}>
-
-                <div>
-                    <div className="employee-sidebar-logo">
-                        <h2>SIGAR</h2>
-                    </div>
-
-                    <nav className="employee-sidebar-nav">
-
-                        <NavLink to="/employee" end onClick={onClose}>
-                            Dashboard
-                        </NavLink>
-
-                        <NavLink to="/employee/requests" onClick={onClose}>
-                            Pedidos
-                        </NavLink>
-
-                        <NavLink to="/employee/payments" onClick={onClose}>
-                            Pagamentos
-                        </NavLink>
-
-                        <NavLink to="/employee/documents" onClick={onClose}>
-                            Documentos Prontos
-                        </NavLink>
-
-                        <NavLink to="/employee/reports" onClick={onClose}>
-                            Relatórios
-                        </NavLink>
-
-                        <NavLink to="/employee/profile" onClick={onClose}>
-                            Perfil
-                        </NavLink>
-
-                        <NavLink to="/employee/settings" onClick={onClose}>
-                            Configurações
-                        </NavLink>
-
-                    </nav>
-                </div>
-
-                <button
-                    type="button"
-                    className="employee-logout-btn"
-                    onClick={handleLogout}
-                >
-                    Terminar Sessão
-                </button>
-
-            </aside>
-        </>
+        <AppSidebar
+            open={open}
+            onClose={onClose}
+            subtitle="Área do Funcionário"
+            sections={sections}
+            onLogout={handleLogout}
+        />
     );
 }

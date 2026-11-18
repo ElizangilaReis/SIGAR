@@ -11,6 +11,7 @@ import documentRequestService from "../../../services/documentRequestService";
 
 import DocumentRequestForm from "./DocumentRequestForm";
 import DocumentRequestDetails from "./DocumentRequestDetails";
+import notify from "../../../utils/notify";
 
 export default function DocumentRequests() {
 
@@ -49,6 +50,8 @@ export default function DocumentRequests() {
         } catch (error) {
 
             console.error(error.response?.data || error);
+
+            notify.error(error, "Não foi possível carregar os pedidos.");
 
             setRequests([]);
 

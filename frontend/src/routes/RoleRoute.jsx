@@ -5,7 +5,7 @@ export default function RoleRoute({ children, allowedRoles }) {
   const role = getRole();
 
   if (!allowedRoles.includes(role)) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   return children;

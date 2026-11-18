@@ -11,6 +11,7 @@ import Badge from "../../../components/common/Badge/Badge";
 import Button from "../../../components/common/Button/Button";
 
 import "./Reports.css";
+import notify from "../../../utils/notify";
 
 export default function Reports() {
     const [loading, setLoading] = useState(true);
@@ -71,6 +72,7 @@ export default function Reports() {
                 "Erro ao carregar relatórios:",
                 error
             );
+            notify.error(error, "Não foi possível carregar os relatórios.");
 
             setRequests([]);
 
@@ -82,30 +84,28 @@ export default function Reports() {
     async function exportPdf() {
         try {
             await reportService.exportRequestsPdf();
+            notify.success("Relatório PDF gerado.");
         } catch (error) {
             console.error(
                 "Erro ao exportar PDF:",
                 error
             );
 
-            alert(
-                "Erro ao exportar o relatório em PDF."
-            );
+            notify.error(error, "Erro ao exportar o relatório em PDF.");
         }
     }
 
     async function exportExcel() {
         try {
             await reportService.exportRequestsExcel();
+            notify.success("Relatório Excel gerado.");
         } catch (error) {
             console.error(
                 "Erro ao exportar Excel:",
                 error
             );
 
-            alert(
-                "Erro ao exportar o relatório em Excel."
-            );
+            notify.error(error, "Erro ao exportar o relatório em Excel.");
         }
     }
 

@@ -10,6 +10,7 @@ import Button from "../../../components/common/Button/Button";
 import Modal from "../../../components/common/Modal/Modal";
 import Select from "../../../components/common/Select/Select";
 import TextArea from "../../../components/common/TextArea/TextArea";
+import notify from "../../../utils/notify";
 
 export default function Requests() {
 
@@ -43,6 +44,8 @@ export default function Requests() {
 
             setRequests(data);
 
+        } catch (error) {
+            notify.error(error, "Não foi possível carregar os dados.");
         } finally {
 
             setLoading(false);
@@ -83,16 +86,14 @@ export default function Requests() {
 
             );
 
+            notify.success("Pedido actualizado com sucesso.");
             setShowModal(false);
 
             loadRequests();
 
         } catch (error) {
 
-            alert(
-                error.response?.data?.message ||
-                "Erro ao actualizar o pedido."
-            );
+            notify.error(error, "Erro ao actualizar o pedido.");
 
         }
 

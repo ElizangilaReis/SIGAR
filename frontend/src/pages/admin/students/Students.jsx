@@ -15,7 +15,10 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog/ConfirmDialo
 import StudentForm from "./StudentForm";
 import notify from "../../../utils/notify";
 
+import DetailsModal from "../../../components/common/DetailsModal/DetailsModal";
 export default function Students() {
+
+    const [viewStudent, setViewStudent] = useState(null);
 
     const [students, setStudents] = useState([]);
     const [faculties, setFaculties] = useState([]);
@@ -33,8 +36,6 @@ export default function Students() {
     const [studentSelected, setStudentSelected] = useState(null);
     const [studentAction, setStudentAction] = useState("");
 
-    const [systemMessage, setSystemMessage] = useState("");
-    const [messageType] = useState("success");
 
     const perPage = 10;
 
@@ -163,8 +164,6 @@ export default function Students() {
         try {
 
             setLoading(true);
-
-            setSystemMessage("");
 
 
             if (isEditing) {
@@ -299,8 +298,6 @@ export default function Students() {
         try {
 
             setLoading(true);
-
-            setSystemMessage("");
 
 
             await studentService.changeStatus(
@@ -480,8 +477,6 @@ export default function Students() {
 
                 onButtonClick={() => {
 
-                    setSystemMessage("");
-
                     setSelectedStudent(null);
 
                     setOpenForm(true);
@@ -491,65 +486,6 @@ export default function Students() {
             />
 
 
-            {
-                systemMessage && (
-
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            justifyContent: "space-between",
-                            gap: "12px",
-                            marginBottom: "18px",
-                            padding: "12px 14px",
-                            backgroundColor:
-                                messageType === "success"
-                                    ? "#f0fdf4"
-                                    : "#fef2f2",
-                            border:
-                                messageType === "success"
-                                    ? "1px solid #bbf7d0"
-                                    : "1px solid #fecaca",
-                            borderRadius: "8px",
-                            color:
-                                messageType === "success"
-                                    ? "#166534"
-                                    : "#991b1b",
-                            fontSize: "14px",
-                            lineHeight: "1.4"
-                        }}
-                        role="alert"
-                    >
-
-                        <span>
-                            {systemMessage}
-                        </span>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setSystemMessage("")
-                            }
-                            style={{
-                                border: "none",
-                                background: "transparent",
-                                color:
-                                    messageType === "success"
-                                        ? "#166534"
-                                        : "#991b1b",
-                                fontSize: "20px",
-                                cursor: "pointer",
-                                padding: "0 4px",
-                                lineHeight: "1"
-                            }}
-                            aria-label="Fechar mensagem"
-                        >
-                            ×
-                        </button>
-
-                    </div>
-                )
-            }
 
 
             <SearchBar
@@ -576,7 +512,7 @@ export default function Students() {
                         columns={[
                             "Nº",
                             "Nome",
-                            "Email",
+                            "Nº do BI",
                             "Faculdade",
                             "Curso",
                             "Estado",
@@ -625,7 +561,7 @@ export default function Students() {
 
                                             <td>
                                                 {
-                                                    student.user?.email
+                                                    student.user?.bi
                                                 }
                                             </td>
 
@@ -660,10 +596,21 @@ export default function Students() {
                                                 >
 
                                                     <Button
+
+                                                        variant="secondary"
+
+                                                        onClick={() => setViewStudent(student)}
+
+                                                    >
+
+                                                        Ver
+
+                                                    </Button>
+
+
+                                                    <Button
                                                         variant="secondary"
                                                         onClick={() => {
-
-                                                            setSystemMessage("");
 
                                                             setSelectedStudent(
                                                                 student
@@ -689,8 +636,6 @@ export default function Students() {
                                                                     variant="danger"
                                                                     onClick={() => {
 
-                                                                        setSystemMessage("");
-
                                                                         setStudentAction(
                                                                             "desactivar"
                                                                         );
@@ -715,8 +660,6 @@ export default function Students() {
                                                                 <Button
                                                                     variant="success"
                                                                     onClick={() => {
-
-                                                                        setSystemMessage("");
 
                                                                         setStudentAction(
                                                                             "activar"
@@ -755,6 +698,24 @@ export default function Students() {
                 )
             }
 
+
+            <DetailsModal
+                open={Boolean(viewStudent)}
+                title="Dados do estudante"
+                onClose={() => setViewStudent(null)}
+                rows={viewStudent ? [
+                    ["Nome", viewStudent.user?.name],
+                    ["Nº de estudante", viewStudent.student_number],
+                    ["Nº do BI", viewStudent.user?.bi],
+                    ["Email", viewStudent.user?.email],
+                    ["Telefone", viewStudent.user?.phone],
+                    ["Data de nascimento", viewStudent.user?.birth_date ? new Date(viewStudent.user.birth_date).toLocaleDateString("pt-PT") : ""],
+                    ["Sexo", viewStudent.user?.gender],
+                    ["Faculdade", viewStudent.course?.faculty?.name],
+                    ["Curso", viewStudent.course?.name],
+                    ["Estado", viewStudent.user?.status],
+                ] : []}
+            />
 
             <Pagination
 

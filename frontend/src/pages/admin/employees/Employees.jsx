@@ -15,7 +15,10 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog/ConfirmDialo
 import EmployeeForm from "./EmployeeForm";
 import notify from "../../../utils/notify";
 
+import DetailsModal from "../../../components/common/DetailsModal/DetailsModal";
 export default function Employees() {
+    const [viewEmployee, setViewEmployee] = useState(null);
+
     const [employees, setEmployees] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [positions, setPositions] = useState([]);
@@ -32,8 +35,6 @@ export default function Employees() {
     const [employeeSelected, setEmployeeSelected] = useState(null);
     const [employeeAction, setEmployeeAction] = useState("");
 
-    const [systemMessage, setSystemMessage] = useState("");
-    const [messageType] = useState("success");
 
     const perPage = 10;
 
@@ -127,7 +128,6 @@ export default function Employees() {
     async function handleSave(data) {
         try {
             setLoading(true);
-            setSystemMessage("");
 
             if (selectedEmployee) {
                 await employeeService.update(
@@ -201,7 +201,6 @@ export default function Employees() {
 
         try {
             setLoading(true);
-            setSystemMessage("");
 
             const newStatus =
                 employeeAction === "activar"
@@ -322,66 +321,11 @@ export default function Employees() {
                 subtitle="Gerir funcionários registados."
                 buttonText="Novo Funcionário"
                 onButtonClick={() => {
-                    setSystemMessage("");
                     setSelectedEmployee(null);
                     setOpenForm(true);
                 }}
             />
 
-            {systemMessage && (
-                <div
-                    style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        justifyContent: "space-between",
-                        gap: "12px",
-                        marginBottom: "18px",
-                        padding: "12px 14px",
-                        backgroundColor:
-                            messageType === "success"
-                                ? "#f0fdf4"
-                                : "#fef2f2",
-                        border:
-                            messageType === "success"
-                                ? "1px solid #bbf7d0"
-                                : "1px solid #fecaca",
-                        borderRadius: "8px",
-                        color:
-                            messageType === "success"
-                                ? "#166534"
-                                : "#991b1b",
-                        fontSize: "14px",
-                        lineHeight: "1.4",
-                    }}
-                    role="alert"
-                >
-                    <span>
-                        {systemMessage}
-                    </span>
-
-                    <button
-                        type="button"
-                        onClick={() =>
-                            setSystemMessage("")
-                        }
-                        style={{
-                            border: "none",
-                            background: "transparent",
-                            color:
-                                messageType === "success"
-                                    ? "#166534"
-                                    : "#991b1b",
-                            fontSize: "20px",
-                            cursor: "pointer",
-                            padding: "0 4px",
-                            lineHeight: "1",
-                        }}
-                        aria-label="Fechar mensagem"
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
 
             <SearchBar
                 value={search}
@@ -454,8 +398,14 @@ export default function Employees() {
                                     >
                                         <Button
                                             variant="secondary"
+                                            onClick={() => setViewEmployee(employee)}
+                                        >
+                                            Ver
+                                        </Button>
+
+                                        <Button
+                                            variant="secondary"
                                             onClick={() => {
-                                                setSystemMessage("");
                                                 setSelectedEmployee(
                                                     employee
                                                 );
@@ -470,7 +420,6 @@ export default function Employees() {
                                             <Button
                                                 variant="danger"
                                                 onClick={() => {
-                                                    setSystemMessage("");
 
                                                     setEmployeeAction(
                                                         "desactivar"
@@ -491,7 +440,6 @@ export default function Employees() {
                                             <Button
                                                 variant="success"
                                                 onClick={() => {
-                                                    setSystemMessage("");
 
                                                     setEmployeeAction(
                                                         "activar"
@@ -516,6 +464,25 @@ export default function Employees() {
                     )}
                 </Table>
             )}
+
+
+            <DetailsModal
+                open={Boolean(viewEmployee)}
+                title="Dados do funcionário"
+                onClose={() => setViewEmployee(null)}
+                rows={viewEmployee ? [
+                    ["Nome", viewEmployee.user?.name],
+                    ["Nº de funcionário", viewEmployee.employee_number],
+                    ["Nº do BI", viewEmployee.user?.bi],
+                    ["Email", viewEmployee.user?.email],
+                    ["Telefone", viewEmployee.user?.phone],
+                    ["Data de nascimento", viewEmployee.user?.birth_date ? new Date(viewEmployee.user.birth_date).toLocaleDateString("pt-PT") : ""],
+                    ["Sexo", viewEmployee.user?.gender],
+                    ["Departamento", viewEmployee.department?.name],
+                    ["Cargo", viewEmployee.position?.name],
+                    ["Estado", viewEmployee.user?.status],
+                ] : []}
+            />
 
             <Pagination
                 currentPage={page}

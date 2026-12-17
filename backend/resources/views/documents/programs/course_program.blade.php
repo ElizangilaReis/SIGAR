@@ -5,7 +5,7 @@
 @section('content')
 
 <p>
-    A Secretaria Académica da Universidade Gregório Semedo certifica que
+    A Secretaria Académica da plataforma SIGAR certifica que
     o presente documento contém o programa oficial das disciplinas do curso de
     <strong>{{ $documentRequest->student->course->name ?? '________________' }}</strong>.
 </p>

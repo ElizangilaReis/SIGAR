@@ -5,7 +5,7 @@
 @section('content')
 
 <p class="intro">
-    A Direcção Académica da Universidade Gregório Semedo certifica que o estudante abaixo
+    A Direcção Académica da plataforma SIGAR certifica que o estudante abaixo
     identificado efectuou o pagamento referente ao pedido do documento académico solicitado,
     conforme os registos constantes no SIGAR — Plataforma Web de Autoatendimento Académico.
 </p>
@@ -92,7 +92,7 @@
 
 <div class="footer-info">
     <strong>Observação:</strong><br>
-    Este recibo foi emitido electronicamente pela Universidade Gregório Semedo e possui
+    Este recibo foi emitido electronicamente pela plataforma SIGAR e possui
     autenticidade garantida através do código de verificação e do QR Code constantes neste documento.
 </div>
 

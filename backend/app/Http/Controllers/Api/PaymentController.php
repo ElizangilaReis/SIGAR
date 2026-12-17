@@ -106,6 +106,8 @@ class PaymentController extends Controller
 
             $data = $request->validated();
 
+            $previousStatus = $payment->status;
+
             if ($data['status'] === Payment::PAGO && empty($data['payment_date']) && !$payment->payment_date) {
                 $data['payment_date'] = now();
             }
@@ -124,6 +126,8 @@ class PaymentController extends Controller
                 'student.user',
                 'documentRequest.documentType'
             ]);
+
+            $this->notifyStatusChange($payment, $previousStatus);
 
             return response()->json([
                 'success' => true,
@@ -195,7 +199,7 @@ class PaymentController extends Controller
 
             $payment->load('documentRequest.documentType');
 
-            NotificationService::notifyEmployees(
+            NotificationService::notifyStaff(
                 'Pagamento confirmado',
                 'O pagamento da referência ' . $payment->reference . ' foi confirmado pelo estudante.'
             );
@@ -236,6 +240,8 @@ class PaymentController extends Controller
             'status' => 'required|in:Pendente,Pago,Expirado,Cancelado',
         ]);
 
+        $previousStatus = $payment->status;
+
         DB::transaction(function () use ($request, $payment) {
             $payment->update([
                 'status' => $request->status,
@@ -252,6 +258,8 @@ class PaymentController extends Controller
         });
 
         $payment->load(['student.user', 'documentRequest.documentType']);
+
+        $this->notifyStatusChange($payment, $previousStatus);
 
         return response()->json([
             'success' => true,
@@ -398,4 +406,26 @@ class PaymentController extends Controller
 
     }
 
+    /**
+     * RF11: avisa o estudante quando o administrador altera o estado de um pagamento.
+     */
+    private function notifyStatusChange(Payment $payment, ?string $previousStatus): void
+    {
+        if (!$payment->student || $previousStatus === $payment->status) {
+            return;
+        }
+
+        [$title, $message] = match ($payment->status) {
+            Payment::PAGO => ['Pagamento confirmado',
+                'O pagamento da referência ' . $payment->reference . ' foi confirmado pela Secretaria. O recibo já pode ser descarregado.'],
+            Payment::CANCELADO => ['Referência cancelada',
+                'A referência de pagamento ' . $payment->reference . ' foi cancelada.'],
+            Payment::EXPIRADO => ['Referência expirada',
+                'A referência de pagamento ' . $payment->reference . ' expirou.'],
+            default => ['Actualização do pagamento',
+                'O pagamento da referência ' . $payment->reference . ' passou para o estado: ' . $payment->status . '.'],
+        };
+
+        NotificationService::notifyStudent($payment->student->user_id, $title, $message);
+    }
 }

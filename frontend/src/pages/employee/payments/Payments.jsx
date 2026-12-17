@@ -6,12 +6,15 @@ import Loading from "../../../components/common/Loading/Loading";
 import SearchBar from "../../../components/common/SearchBar/SearchBar";
 import Table from "../../../components/common/Table/Table";
 import Badge from "../../../components/common/Badge/Badge";
-import Button from "../../../components/common/Button/Button";
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function Payments() {
 
     const [loading, setLoading] = useState(true);
+
+    // Paginação da tabela (10 registos por página).
+    const [page, setPage] = useState(1);
 
     const [payments, setPayments] = useState([]);
 
@@ -43,15 +46,6 @@ export default function Payments() {
 
     }
 
-    async function confirmPayment(payment) {
-        try {
-            await paymentService.changeStatus(payment.id, "Pago");
-            notify.success(`Pagamento ${payment.reference} confirmado.`);
-            loadPayments();
-        } catch (error) {
-            notify.error(error, "Não foi possível confirmar o pagamento.");
-        }
-    }
 
     if (loading) {
 
@@ -67,6 +61,11 @@ export default function Payments() {
 
     );
 
+    const PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    const currentPage = Math.min(page, totalPages);
+    const pageItems = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
     return (
 
         <>
@@ -75,7 +74,7 @@ export default function Payments() {
 
                 <h1>Pagamentos</h1>
 
-                <p>Confirmação de pagamentos dos estudantes.</p>
+                <p>Consulta dos pagamentos dos estudantes.</p>
 
             </div>
 
@@ -99,15 +98,13 @@ export default function Payments() {
 
                     "Valor",
 
-                    "Estado",
-
-                    "Ações"
+                    "Estado"
 
                 ]}
 
             >
 
-                {filtered.map(payment => (
+                {pageItems.map(payment => (
 
                     <tr key={payment.id}>
 
@@ -127,30 +124,17 @@ export default function Payments() {
 
                         </td>
 
-                        <td>
-
-                            {payment.status === "Pendente" && (
-
-                                <Button
-
-                                    variant="success"
-
-                                    onClick={() => confirmPayment(payment)}
-
-                                >
-
-                                    Confirmar
-                                </Button>
-
-                            )}
-
-                        </td>
-
                     </tr>
 
                 ))}
 
             </Table>
+
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+            />
 
         </>
 

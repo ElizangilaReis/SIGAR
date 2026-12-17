@@ -8,7 +8,6 @@ export default function Login() {
   const [loginValue, setLoginValue] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
 
   // Aviso deixado pelo sistema (ex.: sessão expirada).
   // O atraso garante que o contentor de mensagens já está montado.
@@ -25,7 +24,6 @@ export default function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setErrorMessage('');
     setLoading(true);
 
     try {
@@ -41,7 +39,7 @@ export default function Login() {
         window.location.href = '/dashboard';
       }
     } catch (error) {
-      setErrorMessage(error?.message || 'Credenciais inválidas.');
+      notify.error(error?.message || 'Credenciais inválidas.');
     } finally {
       setLoading(false);
     }
@@ -93,7 +91,6 @@ export default function Login() {
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
-            {errorMessage && <div role="alert" style={{padding: 12, color: "#991b1b", background: "#fee2e2", borderRadius: 6, marginBottom: 12}}>{errorMessage}</div>}
             <div className="login-field">
               <label>Número de estudante, funcionário ou email</label>
 

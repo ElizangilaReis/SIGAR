@@ -10,7 +10,7 @@ export default function App() {
             <AppRoutes />
 
             <ToastContainer
-                position="top-right"
+                position="top-center"
                 autoClose={4000}
                 newestOnTop
                 closeOnClick

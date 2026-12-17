@@ -5,7 +5,7 @@
 @section('content')
 
 <p>
-    A Secretaria Académica da <strong>Universidade Gregório Semedo</strong>,
+    A Secretaria Académica da <strong>plataforma SIGAR</strong>,
     usando das competências que lhe são conferidas pelos regulamentos académicos em vigor,
     declara, para os devidos efeitos, que o estudante
     <strong>{{ $documentRequest->student->user->name }}</strong>,
@@ -23,13 +23,13 @@
     O referido estudante encontra-se inscrito sob o número
     <strong>{{ $documentRequest->student->student_number ?? '________________' }}</strong>,
     frequentando as actividades académicas e pedagógicas previstas para o período lectivo em curso,
-    de acordo com os registos existentes nesta Universidade.
+    de acordo com os registos existentes no SIGAR.
 </p>
 
 <p>
     A presente declaração é emitida a pedido do interessado e destina-se aos fins que julgar convenientes,
-    produzindo os seus efeitos legais nos termos da legislação aplicável e dos regulamentos internos da
-    Universidade Gregório Semedo.
+    produzindo os seus efeitos legais nos termos da legislação aplicável e das regras da
+    plataforma SIGAR.
 </p>
 
 <div class="footer-info">

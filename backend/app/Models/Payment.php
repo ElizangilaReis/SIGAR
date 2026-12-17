@@ -71,10 +71,27 @@ class Payment extends Model
      */
     public static function expireOverdue(): int
     {
-        return static::where('status', self::PENDENTE)
+        $overdue = static::with('student')
+            ->where('status', self::PENDENTE)
             ->whereNotNull('expiry_date')
             ->where('expiry_date', '<', now())
-            ->update(['status' => self::EXPIRADO, 'updated_at' => now()]);
+            ->get();
+
+        foreach ($overdue as $payment) {
+            $payment->update(['status' => self::EXPIRADO]);
+
+            // RF11: o estudante é avisado da alteração do estado do pagamento.
+            if ($payment->student) {
+                \App\Services\NotificationService::notifyStudent(
+                    $payment->student->user_id,
+                    'Referência expirada',
+                    'A referência de pagamento ' . $payment->reference
+                        . ' expirou sem pagamento. Para obter o documento, registe um novo pedido.'
+                );
+            }
+        }
+
+        return $overdue->count();
     }
 
     /**

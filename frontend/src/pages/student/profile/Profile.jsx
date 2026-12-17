@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import Loading from "../../../components/common/Loading/Loading";
-import Button from "../../../components/common/Button/Button";
 
 import studentService from "../../../services/studentService";
 import notify from "../../../utils/notify";
@@ -215,16 +214,6 @@ export default function Profile(){
                         </tbody>
 
                     </table>
-
-                </div>
-
-                <div className="settings-footer">
-
-                    <Button>
-
-                        Editar Perfil
-
-                    </Button>
 
                 </div>
 

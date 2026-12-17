@@ -19,6 +19,8 @@ export default function StudentReport() {
 
     const [page, setPage] = useState(1);
 
+    const [exporting, setExporting] = useState(false);
+
     const perPage = 10;
 
     useEffect(() => {
@@ -45,6 +47,24 @@ export default function StudentReport() {
 
         }
 
+    }
+
+    async function handleExport(kind) {
+        try {
+            setExporting(true);
+
+            if (kind === "pdf") {
+                await reportService.exportStudentsPdf();
+            } else {
+                await reportService.exportStudentsExcel();
+            }
+
+            notify.success(kind === "pdf" ? "Relatório PDF gerado." : "Relatório Excel gerado.");
+        } catch (error) {
+            notify.error(error, "Não foi possível exportar o relatório de estudantes.");
+        } finally {
+            setExporting(false);
+        }
     }
 
     const filtered = useMemo(() => {
@@ -97,16 +117,20 @@ export default function StudentReport() {
                 }}
             >
 
-                <Button>
-
-                    Exportar PDF
-
+                <Button
+                    variant="secondary"
+                    onClick={() => handleExport("pdf")}
+                    disabled={exporting}
+                >
+                    {exporting ? "A exportar..." : "Exportar PDF"}
                 </Button>
 
-                <Button>
-
-                    Exportar Excel
-
+                <Button
+                    variant="secondary"
+                    onClick={() => handleExport("excel")}
+                    disabled={exporting}
+                >
+                    {exporting ? "A exportar..." : "Exportar Excel"}
                 </Button>
 
             </div>

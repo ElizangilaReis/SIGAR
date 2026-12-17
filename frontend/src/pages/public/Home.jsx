@@ -47,7 +47,7 @@ export default function Home() {
   const slide = slides[index];
 
   return (
-    <div className="home">
+    <div className="home" id="topo">
       <header className="home-header">
         <div className="container header-content">
           <div className="logo">
@@ -333,10 +333,10 @@ export default function Home() {
             <h4>Links úteis</h4>
 
             <ul>
-              <li>Início</li>
-              <li>Funcionalidades</li>
-              <li>Validação</li>
-              <li>Contactos</li>
+              <li><a href="#topo">Início</a></li>
+              <li><a href="#funcionalidades">Funcionalidades</a></li>
+              <li><a href="/verificar">Validação</a></li>
+              <li><a href="#contactos">Contactos</a></li>
             </ul>
           </div>
 

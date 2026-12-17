@@ -10,9 +10,13 @@ import Table from '../../../components/common/Table/Table';
 import './MyDocuments.css';
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function MyDocuments() {
 
 const [loading, setLoading] = useState(true);
+
+// Paginação da tabela (10 registos por página).
+const [page, setPage] = useState(1);
 
 const [documents, setDocuments] = useState([]);
 
@@ -92,6 +96,11 @@ if (loading) {
 
 }
 
+const PER_PAGE = 10;
+const totalPages = Math.max(1, Math.ceil(documents.length / PER_PAGE));
+const currentPage = Math.min(page, totalPages);
+const pageItems = documents.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
 return (
 
     <div className="student-dashboard">
@@ -119,7 +128,7 @@ return (
             ]}
         >
             {documents.length > 0 ? (
-                documents.map((document) => (
+                pageItems.map((document) => (
                     <tr key={document.id}>
                         <td>
                             {document.document_type?.name ||
@@ -172,6 +181,12 @@ return (
                 </tr>
             )}
         </Table>
+
+        <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+        />
 
         </div>
 

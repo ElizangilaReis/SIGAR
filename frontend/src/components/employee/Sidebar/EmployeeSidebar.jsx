@@ -28,7 +28,7 @@ const sections = [
         title: "Conta",
         items: [
             { to: "/employee/profile", label: "Perfil", icon: <FaUser /> },
-            //{ to: "/employee/settings", label: "Configurações", icon: <FaCog /> },
+            { to: "/employee/settings", label: "Configurações", icon: <FaCog /> },
         ],
     },
 ];

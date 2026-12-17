@@ -12,9 +12,13 @@ import Select from "../../../components/common/Select/Select";
 import TextArea from "../../../components/common/TextArea/TextArea";
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function Requests() {
 
     const [loading, setLoading] = useState(true);
+
+    // Paginação da tabela (10 registos por página).
+    const [page, setPage] = useState(1);
 
     const [requests, setRequests] = useState([]);
 
@@ -24,7 +28,10 @@ export default function Requests() {
 
     const [showModal, setShowModal] = useState(false);
 
-    const [status, setStatus] = useState("Pendente");
+    const [status, setStatus] = useState("Em Processamento");
+
+    // Filtro da tabela por estado do pedido.
+    const [statusFilter, setStatusFilter] = useState("Todos");
 
     const [observations, setObservations] = useState("");
 
@@ -58,7 +65,7 @@ export default function Requests() {
 
         setSelectedRequest(request);
 
-        setStatus(request.status);
+        setStatus(NEXT[request.status]?.[0] || request.status);
 
         setObservations(request.observations || "");
 
@@ -107,13 +114,29 @@ export default function Requests() {
 
     const filtered = requests.filter(request =>
 
+        (statusFilter === "Todos" || request.status === statusFilter) && (
+
         request.reference.toLowerCase().includes(search.toLowerCase()) ||
 
         request.student?.user?.name?.toLowerCase().includes(search.toLowerCase()) ||
 
         request.document_type?.name?.toLowerCase().includes(search.toLowerCase())
 
+        )
     );
+
+    // Transições permitidas ao funcionário. «Em Processamento» é automático
+    // (quando o estudante paga); Entregue e Cancelado são estados finais.
+    const NEXT = {
+        "Em Processamento": ["Pronto", "Cancelado"],
+        "Pronto": ["Entregue", "Cancelado"],
+    };
+    const isFinal = (request) => !NEXT[request?.status];
+
+    const PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    const currentPage = Math.min(page, totalPages);
+    const pageItems = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
     return (
 
@@ -136,6 +159,21 @@ export default function Requests() {
                 onChange={e => setSearch(e.target.value)}
 
             />
+
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>
+                {["Todos", "Em Processamento", "Pronto", "Entregue", "Cancelado"].map(option => (
+                    <Button
+                        key={option}
+                        variant={statusFilter === option ? "primary" : "secondary"}
+                        onClick={() => { setStatusFilter(option); setPage(1); }}
+                    >
+                        {option}
+                        {" ("}
+                        {option === "Todos" ? requests.length : requests.filter(r => r.status === option).length}
+                        {")"}
+                    </Button>
+                ))}
+            </div>
 
             <Table
 
@@ -165,7 +203,7 @@ export default function Requests() {
 
                         ?
 
-                        filtered.map(request => (
+                        pageItems.map(request => (
 
                             <tr key={request.id}>
 
@@ -221,7 +259,7 @@ export default function Requests() {
 
                                     >
 
-                                        Processar
+                                        {isFinal(request) ? "Ver" : "Processar"}
 
                                     </Button>
 
@@ -246,6 +284,12 @@ export default function Requests() {
                 }
 
             </Table>
+
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+            />
 
             {
 
@@ -291,6 +335,9 @@ export default function Requests() {
                             </p>
                         )}
 
+                        {isFinal(selectedRequest) ? (
+                            <p><strong>Estado:</strong> <Badge status={selectedRequest.status} /> (estado final)</p>
+                        ) : (
                         <Select
 
                             label="Estado do Pedido"
@@ -299,21 +346,10 @@ export default function Requests() {
 
                             onChange={e => setStatus(e.target.value)}
 
-                            options={[
-
-                                { value: "Pendente", label: "Pendente" },
-
-                                { value: "Em Processamento", label: "Em Processamento" },
-
-                                { value: "Pronto", label: "Pronto" },
-
-                                { value: "Entregue", label: "Entregue" },
-
-                                { value: "Cancelado", label: "Cancelado" }
-
-                            ]}
+                            options={(NEXT[selectedRequest.status] || [selectedRequest.status]).map(v => ({ value: v, label: v }))}
 
                         />
+                        )}
 
                         <TextArea
 
@@ -360,6 +396,8 @@ export default function Requests() {
                                 variant="primary"
 
                                 onClick={handleSave}
+
+                                disabled={isFinal(selectedRequest)}
 
                             >
 

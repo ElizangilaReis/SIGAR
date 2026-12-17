@@ -11,6 +11,7 @@ import Button from '../../../components/common/Button/Button';
 import Modal from '../../../components/common/Modal/Modal';
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function MyPayments() {
 
 const location = useLocation();
@@ -18,6 +19,9 @@ const location = useLocation();
 const newPayment = location.state;
 
 const [loading, setLoading] = useState(true);
+
+// Paginação da tabela (10 registos por página).
+const [page, setPage] = useState(1);
 
 const [payments, setPayments] = useState([]);
 
@@ -30,6 +34,9 @@ const [selectedPayment, setSelectedPayment] = useState(null);
 const [receiptUrl, setReceiptUrl] = useState(null);
 
 const [confirmingId, setConfirmingId] = useState(null);
+
+// Referência pendente a mostrar na janela «Ver referência».
+const [referencePayment, setReferencePayment] = useState(null);
 
 useEffect(() => {
     loadPayments();
@@ -96,6 +103,11 @@ const filtered = payments.filter(payment =>
 );
 
 const isSimulated = payments.some(payment => payment.is_simulated) || !!newPayment;
+
+const PER_PAGE = 10;
+const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+const currentPage = Math.min(page, totalPages);
+const pageItems = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
 return (
     <>
@@ -206,7 +218,7 @@ return (
     ]}
 >
     {filtered.length > 0 ? (
-        filtered.map(payment => (
+        pageItems.map(payment => (
             <tr key={payment.id}>
                 <td>
                     {payment.entity ? `${payment.entity} / ` : ''}
@@ -240,6 +252,15 @@ return (
                             gap: 8,
                         }}
                     >
+                        {payment.status === 'Pendente' && (
+                            <Button
+                                variant="secondary"
+                                onClick={() => setReferencePayment(payment)}
+                            >
+                                Ver referência
+                            </Button>
+                        )}
+
                         {payment.status === 'Pendente' && (
                             <Button
                                 variant="primary"
@@ -286,6 +307,44 @@ return (
         </tr>
     )}
 </Table>
+
+
+<Modal
+    open={Boolean(referencePayment)}
+    title="Referência de pagamento"
+    onClose={() => setReferencePayment(null)}
+    footer={
+        <>
+            <Button
+                variant="secondary"
+                onClick={() => {
+                    navigator.clipboard?.writeText(referencePayment?.reference || '');
+                    notify.success('Referência copiada.');
+                }}
+            >
+                Copiar referência
+            </Button>
+            <Button onClick={() => setReferencePayment(null)}>Fechar</Button>
+        </>
+    }
+>
+    {referencePayment && (
+        <div style={{ display: 'grid', gap: 10 }}>
+            <p style={{ margin: 0 }}><strong>Documento:</strong> {referencePayment.document_request?.document_type?.name || referencePayment.documentRequest?.documentType?.name || '-'}</p>
+            <p style={{ margin: 0 }}><strong>Entidade:</strong> {referencePayment.entity || '-'}</p>
+            <p style={{ margin: 0, fontSize: 20 }}><strong>Referência:</strong> {referencePayment.reference}</p>
+            <p style={{ margin: 0 }}><strong>Montante:</strong> {Number(referencePayment.amount).toLocaleString('pt-PT')} Kz</p>
+            <p style={{ margin: 0 }}><strong>Válida até:</strong> {formatDate(referencePayment.expiry_date)}</p>
+            <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>Referência no formato Multicaixa. Depois de pagar, use o botão «Já efectuei o pagamento».</p>
+        </div>
+    )}
+</Modal>
+
+<Pagination
+    currentPage={currentPage}
+    totalPages={totalPages}
+    onPageChange={setPage}
+/>
 
         <Modal
             open={!!selectedPayment}

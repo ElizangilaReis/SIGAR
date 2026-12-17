@@ -26,22 +26,25 @@
 .Toastify__toast--warning { border-left-color: #b45309; }
 .Toastify__toast--info { border-left-color: #1d4ed8; }
 
-@media (max-width: 480px) {
-    .Toastify__toast-container {
-        width: auto;
-        left: 10px;
-        right: 10px;
-        top: 10px;
-        padding: 0;
-    }
-
-    .Toastify__toast {
-        margin-bottom: 8px;
-        border-radius: 10px;
-    }
+/*
+ * Alerta no centro do ecrã.
+ * As mensagens do sistema aparecem no meio da vista, e não no topo do
+ * formulário, para serem lidas sem fazer scroll em formulários longos.
+ */
+body .Toastify__toast-container.Toastify__toast-container--top-center {
+    top: 50%;
+    bottom: auto;
+    right: auto;
+    margin: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
 }
 
-/* No ecrã largo as mensagens aparecem abaixo do header, sem tapar o botão Sair */
-@media (min-width: 481px) {
-    .Toastify__toast-container--top-right { top: 78px; right: 18px; }
+body .Toastify__toast-container--top-center .Toastify__toast {
+    margin-bottom: 10px;
+    padding: 16px 18px;
+    font-size: 0.98rem;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
 }

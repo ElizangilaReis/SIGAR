@@ -24,7 +24,7 @@
 
 <p>
     O presente certificado é emitido para os devidos efeitos legais,
-    de acordo com os registos oficiais existentes na Universidade Gregório Semedo.
+    de acordo com os registos oficiais existentes na plataforma SIGAR.
 </p>
 
 <table

@@ -4,6 +4,7 @@ import Modal from "../../../components/common/Modal/Modal";
 import Input from "../../../components/common/Input/Input";
 import Select from "../../../components/common/Select/Select";
 import Button from "../../../components/common/Button/Button";
+import notify from "../../../utils/notify";
 
 export default function StudentForm({
     open,
@@ -28,7 +29,10 @@ export default function StudentForm({
         status: "Activo"
     });
 
-    const [systemMessage, setSystemMessage] = useState("");
+    // Mensagens do sistema: aparecem no alerta central (notify), não no topo do formulário.
+    const setSystemMessage = (message) => {
+        if (message) notify.error(message);
+    };
 
 
     /*
@@ -188,12 +192,22 @@ export default function StudentForm({
         | Permite apenas números.
         */
 
+        if (name === "bi") {
+
+            setForm(prev => ({
+                ...prev,
+                bi: value.toUpperCase().replace(/\s/g, "").slice(0, 14)
+            }));
+
+            return;
+        }
+
         if (name === "phone") {
 
             const onlyNumbers =
                 value
                     .replace(/\D/g, "")
-                    .slice(0, 15);
+                    .slice(0, 9);
 
             setForm(prev => ({
                 ...prev,
@@ -278,6 +292,11 @@ export default function StudentForm({
             return "O BI é obrigatório.";
         }
 
+        if (!/^[0-9]{9}[A-Z]{2}[0-9]{3}$/.test(form.bi.trim())) {
+
+            return "O número do BI deve ter 9 números, 2 letras e 3 números (ex.: 001122334LA045).";
+        }
+
 
         if (!form.phone.trim()) {
 
@@ -289,12 +308,9 @@ export default function StudentForm({
             return "O telefone deve conter apenas números.";
         }
 
-        if (
-            form.phone.length < 9 ||
-            form.phone.length > 15
-        ) {
+        if (form.phone.length !== 9) {
 
-            return "O telefone deve ter entre 9 e 15 dígitos.";
+            return "O telefone deve ter exactamente 9 dígitos.";
         }
 
 
@@ -515,53 +531,6 @@ export default function StudentForm({
             }
         >
 
-            {
-                systemMessage && (
-
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "flex-start",
-                            justifyContent: "space-between",
-                            gap: "12px",
-                            marginBottom: "18px",
-                            padding: "12px 14px",
-                            backgroundColor: "#fef2f2",
-                            border: "1px solid #fecaca",
-                            borderRadius: "8px",
-                            color: "#991b1b",
-                            fontSize: "14px",
-                            lineHeight: "1.4"
-                        }}
-                        role="alert"
-                    >
-
-                        <span>
-                            {systemMessage}
-                        </span>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setSystemMessage("")
-                            }
-                            style={{
-                                border: "none",
-                                background: "transparent",
-                                color: "#991b1b",
-                                fontSize: "20px",
-                                cursor: "pointer",
-                                padding: "0 4px",
-                                lineHeight: "1"
-                            }}
-                            aria-label="Fechar mensagem"
-                        >
-                            ×
-                        </button>
-
-                    </div>
-                )
-            }
 
 
             <form onSubmit={handleSubmit}>
@@ -590,6 +559,8 @@ export default function StudentForm({
                     name="bi"
                     value={form.bi}
                     onChange={handleChange}
+                    placeholder="Ex.: 001122334LA045"
+                    maxLength={14}
                     required
                 />
 
@@ -601,7 +572,7 @@ export default function StudentForm({
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
-                    maxLength={15}
+                    maxLength={9}
                     required
                 />
 

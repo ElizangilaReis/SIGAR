@@ -42,7 +42,7 @@
 
 <p>
     O código de verificação informado não corresponde
-    a nenhum {{ ($tipo ?? null) === 'recibo' ? 'recibo' : 'documento' }} emitido pela Universidade Gregório Semedo.
+    a nenhum {{ ($tipo ?? null) === 'recibo' ? 'recibo' : 'documento' }} emitido pela plataforma SIGAR.
 </p>
 
 <p>

@@ -65,8 +65,8 @@
 <h1>Documento Verificado</h1>
 
 <p style="text-align:center;">
-    Este documento foi emitido oficialmente pela
-    <strong>Universidade Gregório Semedo</strong>.
+    Este documento foi emitido electronicamente pela
+    <strong>plataforma SIGAR</strong>.
 </p>
 
 <table>
@@ -132,8 +132,7 @@
 </div>
 
 <div class="footer">
-    SIGAR — Plataforma Web de Autoatendimento Académico<br>
-    Universidade Gregório Semedo
+    SIGAR — Plataforma Web de Autoatendimento Académico
 </div>
 </div>
 

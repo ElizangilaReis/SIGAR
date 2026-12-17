@@ -12,7 +12,8 @@ use App\Notifications\SigarAvisoNotification;
  *
  * Canais implementados:
  *  - notificação interna (tabela notifications, visível no ícone do sino);
- *  - correio electrónico (estudantes), quando activo nas configurações.
+ *  - correio electrónico (estudantes, funcionários e administradores),
+ *    quando activo nas configurações.
  *
  * SMS, WhatsApp e notificações push não estão implementados.
  */
@@ -54,7 +55,7 @@ class NotificationService
         User::where('role', 'employee')
             ->where('status', 'Activo')
             ->pluck('id')
-            ->each(fn ($id) => self::notifyUser($id, $title, $message));
+            ->each(fn ($id) => self::notifyUser($id, $title, $message, true));
     }
 
     public static function notifyAdmins(
@@ -62,8 +63,20 @@ class NotificationService
         string $message
     ): void {
         User::where('role', 'admin')
+            ->where('status', 'Activo')
             ->pluck('id')
-            ->each(fn ($id) => self::notifyUser($id, $title, $message));
+            ->each(fn ($id) => self::notifyUser($id, $title, $message, true));
+    }
+
+    /**
+     * Notifica a equipa (funcionários e administradores), na plataforma e por email.
+     */
+    public static function notifyStaff(
+        string $title,
+        string $message
+    ): void {
+        self::notifyEmployees($title, $message);
+        self::notifyAdmins($title, $message);
     }
 
     public static function emailEnabled(): bool

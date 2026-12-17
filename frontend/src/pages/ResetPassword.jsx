@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { resetPassword } from "../services/auth";
+import notify from "../utils/notify";
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -17,22 +18,24 @@ export default function ResetPassword() {
     if (saving || completed) return;
     setNotice(null);
     if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-      setNotice({ type: "error", text: "A palavra-passe deve conter pelo menos 8 caracteres, letras e números." });
+      notify.error("A palavra-passe deve conter pelo menos 8 caracteres, letras e números.");
       return;
     }
     if (password !== confirmation) {
-      setNotice({ type: "error", text: "As palavras-passe não coincidem." });
+      notify.error("As palavras-passe não coincidem.");
       return;
     }
     setSaving(true);
     try {
       const result = await resetPassword({ token, email, password, password_confirmation: confirmation });
-      setNotice({ type: "success", text: result.message || "Palavra-passe alterada com sucesso." });
+      const text = result.message || "Palavra-passe alterada com sucesso.";
+      notify.success(text);
+      setNotice({ type: "success", text });
       setPassword("");
       setConfirmation("");
       setCompleted(true);
     } catch (error) {
-      setNotice({ type: "error", text: error.message || "Não foi possível redefinir a palavra-passe." });
+      notify.error(error.message || "Não foi possível redefinir a palavra-passe.");
     } finally {
       setSaving(false);
     }

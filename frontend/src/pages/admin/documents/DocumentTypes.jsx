@@ -13,7 +13,10 @@ import ConfirmDialog from "../../../components/common/ConfirmDialog/ConfirmDialo
 import DocumentTypeForm from "./DocumentTypeForm";
 import notify from "../../../utils/notify";
 
+import DetailsModal from "../../../components/common/DetailsModal/DetailsModal";
 export default function DocumentTypes() {
+
+    const [viewDocument, setViewDocument] = useState(null);
 
     const [documentTypes, setDocumentTypes] = useState([]);
 
@@ -281,6 +284,19 @@ export default function DocumentTypes() {
 
                                     variant="secondary"
 
+                                    onClick={() => setViewDocument(document)}
+
+                                >
+
+                                    Ver
+
+                                </Button>
+
+
+                                <Button
+
+                                    variant="secondary"
+
                                     onClick={() => {
 
                                         setSelectedDocument(document);
@@ -352,6 +368,21 @@ export default function DocumentTypes() {
                 }
 
             </Table>
+
+
+            <DetailsModal
+                open={Boolean(viewDocument)}
+                title="Dados do tipo de documento"
+                onClose={() => setViewDocument(null)}
+                rows={viewDocument ? [
+                    ["Nome", viewDocument.name],
+                    ["Código", viewDocument.code],
+                    ["Valor", viewDocument.price != null ? `${viewDocument.price} Kz` : ""],
+                    ["Prazo (dias)", viewDocument.processing_days],
+                    ["Estado", viewDocument.active ? "Activo" : "Inactivo"],
+                    ["Descrição", viewDocument.description],
+                ] : []}
+            />
 
             <Pagination
 

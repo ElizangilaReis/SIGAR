@@ -66,7 +66,7 @@
 
 <p style="text-align:center;">
     Este recibo foi emitido pelo SIGAR da
-    <strong>Universidade Gregório Semedo</strong>.
+    <strong>plataforma SIGAR</strong>.
 </p>
 
 <table>
@@ -84,8 +84,7 @@
 @endif
 
 <div class="footer">
-    SIGAR — Plataforma Web de Autoatendimento Académico<br>
-    Universidade Gregório Semedo
+    SIGAR — Plataforma Web de Autoatendimento Académico
 </div>
 </div>
 

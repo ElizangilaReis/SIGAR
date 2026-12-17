@@ -17,8 +17,8 @@
 <p
     style="text-align:center;"
 >
-A Universidade Gregório Semedo,
-ao abrigo das competências conferidas pela legislação aplicável e pelos seus Estatutos,
+A plataforma SIGAR,
+com base nos registos académicos do estudante,
 </p>
 
 <p

@@ -9,9 +9,13 @@ import Badge from "../../../components/common/Badge/Badge";
 import Button from "../../../components/common/Button/Button";
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function ReadyDocuments() {
 
     const [loading, setLoading] = useState(true);
+
+    // Paginação da tabela (10 registos por página).
+    const [page, setPage] = useState(1);
 
     const [documents, setDocuments] = useState([]);
 
@@ -93,6 +97,11 @@ export default function ReadyDocuments() {
 
     );
 
+    const PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    const currentPage = Math.min(page, totalPages);
+    const pageItems = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
     return (
 
         <>
@@ -141,7 +150,7 @@ export default function ReadyDocuments() {
 
                         ?
 
-                        filtered.map(document => (
+                        pageItems.map(document => (
 
                             <tr key={document.id}>
 
@@ -214,6 +223,12 @@ export default function ReadyDocuments() {
                 }
 
             </Table>
+
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+            />
 
         </>
 

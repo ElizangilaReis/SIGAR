@@ -1,6 +1,7 @@
 
 import api from "./api";
 import { errorMessage } from "../utils/notify";
+import settingsService from "./settingsService";
 
 /**
  * LOGIN
@@ -22,6 +23,9 @@ export async function login(login, password) {
             JSON.stringify(response.data.user)
         );
 
+        // Cada conta tem o seu próprio tema.
+        settingsService.applyUserTheme();
+
         return response.data.user;
 
     } catch (error) {
@@ -42,6 +46,7 @@ export async function logout() {
     } finally {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
+        settingsService.applyUserTheme();
     }
 }
 

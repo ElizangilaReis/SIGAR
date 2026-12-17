@@ -35,7 +35,7 @@ class EmployeeRequest extends FormRequest
             'bi' => [
                 'required',
                 'string',
-                'max:20',
+                'regex:/^[0-9]{9}[A-Z]{2}[0-9]{3}$/',
                 Rule::unique('users', 'bi')
                     ->ignore($employee?->user_id)
             ],
@@ -43,9 +43,7 @@ class EmployeeRequest extends FormRequest
             'phone' => [
                 'required',
                 'string',
-                'regex:/^[0-9]+$/',
-                'min:9',
-                'max:15'
+                'regex:/^[0-9]{9}$/',
             ],
 
             'birth_date' => [
@@ -86,9 +84,34 @@ class EmployeeRequest extends FormRequest
         ];
     }
 
+    /**
+     * Normaliza o BI (maiúsculas, sem espaços) e o telefone (só dígitos)
+     * antes da validação.
+     */
+    protected function prepareForValidation(): void
+    {
+        $data = [];
+
+        if ($this->has('bi')) {
+            $data['bi'] = strtoupper(preg_replace('/\s+/', '', (string) $this->input('bi')));
+        }
+
+        if ($this->has('phone')) {
+            $data['phone'] = preg_replace('/\D+/', '', (string) $this->input('phone'));
+        }
+
+        $this->merge($data);
+    }
+
     public function messages(): array
     {
         return [
+
+            'bi.regex' =>
+                'O número do BI deve ter 9 números, 2 letras e 3 números (ex.: 001122334LA045).',
+
+            'phone.regex' =>
+                'O telefone deve ter exactamente 9 dígitos.',
 
             'name.required' => 'O nome é obrigatório.',
             'name.regex' => 'O nome deve conter apenas letras e espaços.',
@@ -101,9 +124,6 @@ class EmployeeRequest extends FormRequest
             'bi.unique' => 'Este BI já está registado.',
 
             'phone.required' => 'O telefone é obrigatório.',
-            'phone.regex' => 'O telefone deve conter apenas números.',
-            'phone.min' => 'O telefone deve ter pelo menos 9 dígitos.',
-            'phone.max' => 'O telefone não pode ter mais de 15 dígitos.',
 
             'birth_date.required' => 'A data de nascimento é obrigatória.',
             'birth_date.date' => 'Introduza uma data de nascimento válida.',

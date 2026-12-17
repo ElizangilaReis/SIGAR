@@ -4,6 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import verificationService from '../../services/verificationService';
 import Button from '../../components/common/Button/Button';
 import Loading from '../../components/common/Loading/Loading';
+import QrScanner from '../../components/common/QrScanner/QrScanner';
+import notify from '../../utils/notify';
 
 export default function VerifyDocument() {
 const { codigo } = useParams();
@@ -28,6 +30,7 @@ return () => window.removeEventListener('resize', handleResize);
 useEffect(() => {
 if (codigo) {
 verify(codigo);
+clearUrl();
 }
 }, [codigo]);
 
@@ -41,7 +44,7 @@ try {
 } catch {
   setResult({
     valid: false,
-    message: 'Documento inválido ou inexistente.',
+    message: 'Não foi encontrado nenhum documento ou recibo com este código.',
   });
 } finally {
   setLoading(false);
@@ -49,9 +52,16 @@ try {
 
 }
 
+// O resultado fica só no ecrã: o endereço volta a /verificar, para que,
+// ao actualizar a página, a validação anterior desapareça.
+function clearUrl() {
+window.history.replaceState(null, '', '/verificar');
+}
+
 function handleSubmit(event) {
 event.preventDefault();
-navigate(`/verificar/${code}`);
+verify(code.trim());
+clearUrl();
 }
 
 return (
@@ -162,7 +172,7 @@ cursor: 'pointer',
       >
         <input
           type="text"
-          placeholder="Introduza o código de verificação do documento"
+          placeholder="Introduza o código de verificação do documento ou recibo"
           value={code}
           onChange={e => setCode(e.target.value.toUpperCase())}
           style={{
@@ -186,6 +196,15 @@ cursor: 'pointer',
           </Button>
         </div>
       </form>
+
+      <QrScanner
+        onCode={(value) => {
+          setCode(value);
+          verify(value);
+          clearUrl();
+        }}
+        onError={(message) => notify.error(message)}
+      />
     </div>
 
     {loading && <Loading />}
@@ -235,7 +254,7 @@ cursor: 'pointer',
                   fontWeight: 700,
                 }}
               >
-                Documento autêntico
+                {result.kind === 'receipt' ? 'Recibo autêntico' : 'Documento autêntico'}
               </h2>
 
               <p
@@ -244,7 +263,9 @@ cursor: 'pointer',
                   color: '#166534',
                 }}
               >
-                A autenticidade do documento foi confirmada pelo SIGAR.
+                {result.kind === 'receipt'
+                  ? 'A autenticidade do recibo foi confirmada pelo SIGAR.'
+                  : 'A autenticidade do documento foi confirmada pelo SIGAR.'}
               </p>
             </div>
           </div>
@@ -256,6 +277,28 @@ cursor: 'pointer',
               gap: 16,
             }}
           >
+            {result.kind === 'receipt' ? (
+              <>
+            <InfoCard label="Recibo do documento" value={result.data.document_type} />
+            <InfoCard label="Referência de pagamento" value={result.data.reference} />
+            <InfoCard label="Entidade" value={result.data.entity} />
+            <InfoCard
+              label="Montante"
+              value={result.data.amount != null ? `${Number(result.data.amount).toLocaleString('pt-PT')} Kz` : '-'}
+            />
+            <InfoCard label="Nome do estudante" value={result.data.student_name} />
+            <InfoCard label="Número de estudante" value={result.data.student_number} />
+            <InfoCard
+              label="Data do pagamento"
+              value={result.data.payment_date ? new Date(result.data.payment_date).toLocaleDateString('pt-PT') : '-'}
+            />
+            <InfoCard
+              label="Modo de pagamento"
+              value={result.data.simulated ? 'Simulado (demonstração)' : 'Referência Multicaixa'}
+            />
+              </>
+            ) : (
+              <>
             <InfoCard
               label="Documento"
               value={result.data.document_type}
@@ -294,8 +337,11 @@ cursor: 'pointer',
               label="Código de verificação"
               value={result.data.verification_code}
             />
+              </>
+            )}
           </div>
 
+          {result.kind !== 'receipt' && (
           <div
             style={{
               marginTop: 28,
@@ -409,6 +455,7 @@ cursor: 'pointer',
               </div>
             </div>
           </div>
+          )}
         </div>
       ) : (
         <div
@@ -446,7 +493,7 @@ cursor: 'pointer',
               fontWeight: 700,
             }}
           >
-            Documento inválido
+            Código inválido
           </h2>
 
           <p

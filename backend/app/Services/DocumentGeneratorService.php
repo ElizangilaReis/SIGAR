@@ -21,7 +21,7 @@ class DocumentGeneratorService
 
     $verificationCode = strtoupper(Str::random(10));
 
-    $verificationUrl = rtrim(config('app.url'), '/') . '/verificar/' . $verificationCode;
+    $verificationUrl = rtrim(config('sigar.url_publica'), '/') . '/verificar/' . $verificationCode;
 
     $qrCode = base64_encode(
         QrCode::format('svg')->size(180)->margin(1)->generate($verificationUrl)

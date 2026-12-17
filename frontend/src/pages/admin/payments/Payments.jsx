@@ -50,7 +50,6 @@ export default function Payments() {
                 data = response.data.data;
             }
 
-            console.log("PAGAMENTOS RECEBIDOS:", data);
 
             setPayments(data);
         } catch (error) {

@@ -5,7 +5,7 @@
 @section('content')
 
 <p>
-    A Universidade Gregório Semedo recomenda o estudante
+    A plataforma SIGAR recomenda o estudante
     <strong>{{ $documentRequest->student->user->name }}</strong>,
     reconhecendo o seu desempenho académico, dedicação,
     responsabilidade e conduta exemplar durante a sua permanência nesta instituição.

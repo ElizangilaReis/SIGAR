@@ -19,6 +19,8 @@ export default function PaymentReport() {
 
     const [page, setPage] = useState(1);
 
+    const [exporting, setExporting] = useState(false);
+
     const perPage = 10;
 
     useEffect(() => {
@@ -45,6 +47,24 @@ export default function PaymentReport() {
 
         }
 
+    }
+
+    async function handleExport(kind) {
+        try {
+            setExporting(true);
+
+            if (kind === "pdf") {
+                await reportService.exportPaymentsPdf();
+            } else {
+                await reportService.exportPaymentsExcel();
+            }
+
+            notify.success(kind === "pdf" ? "Relatório PDF gerado." : "Relatório Excel gerado.");
+        } catch (error) {
+            notify.error(error, "Não foi possível exportar o relatório de pagamentos.");
+        } finally {
+            setExporting(false);
+        }
     }
 
     const filtered = useMemo(() => {
@@ -169,16 +189,20 @@ export default function PaymentReport() {
 
             >
 
-                <Button>
-
-                    Exportar PDF
-
+                <Button
+                    variant="secondary"
+                    onClick={() => handleExport("pdf")}
+                    disabled={exporting}
+                >
+                    {exporting ? "A exportar..." : "Exportar PDF"}
                 </Button>
 
-                <Button>
-
-                    Exportar Excel
-
+                <Button
+                    variant="secondary"
+                    onClick={() => handleExport("excel")}
+                    disabled={exporting}
+                >
+                    {exporting ? "A exportar..." : "Exportar Excel"}
                 </Button>
 
             </div>

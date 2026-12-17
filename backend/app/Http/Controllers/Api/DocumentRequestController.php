@@ -86,7 +86,7 @@ class DocumentRequestController extends Controller
                 'payment'
             ]);
 
-            NotificationService::notifyEmployees(
+            NotificationService::notifyStaff(
                 'Novo pedido de documento',
                 'Foi registado um novo pedido de ' . $documentRequest->documentType->name
                     . ' (' . $documentRequest->reference . ').'
@@ -250,6 +250,14 @@ class DocumentRequestController extends Controller
                 };
 
                 NotificationService::notifyStudent($documentRequest->student->user_id, $title, $message);
+
+                // Os administradores acompanham também a evolução dos pedidos.
+                NotificationService::notifyAdmins(
+                    "Pedido {$documentRequest->reference}: {$documentRequest->status}",
+                    "O pedido {$documentRequest->reference} ({$docName}) de "
+                        . ($documentRequest->student?->user?->name ?? 'estudante')
+                        . " passou para o estado: {$documentRequest->status}."
+                );
             }
 
             $documentRequest->load([
@@ -434,7 +442,9 @@ class DocumentRequestController extends Controller
             'employee.user',
             'payment'
         ])
-        ->where('status', '!=', 'Entregue')
+        // O funcionário só recebe pedidos já pagos (Em Processamento em diante);
+        // os pedidos Pendentes ainda aguardam o pagamento do estudante.
+        ->where('status', '!=', 'Pendente')
         ->latest()
         ->get();
 

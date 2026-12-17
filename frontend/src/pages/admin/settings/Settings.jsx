@@ -10,12 +10,15 @@ import settingsService from "../../../services/settingsService";
 
 import "./Settings.css";
 import notify from "../../../utils/notify";
+import ChangePassword from "../../../components/common/ChangePassword/ChangePassword";
 
 export default function Settings() {
 
     const [loading, setLoading] = useState(true);
 
     const [saving, setSaving] = useState(false);
+
+    const [backingUp, setBackingUp] = useState(false);
 
     const fileInput = useRef(null);
 
@@ -123,6 +126,18 @@ export default function Settings() {
 
         }
 
+    }
+
+    async function handleBackup() {
+        try {
+            setBackingUp(true);
+            await settingsService.backup();
+            notify.success("Backup da base de dados criado.");
+        } catch (error) {
+            notify.error(error, "Não foi possível criar o backup da base de dados.");
+        } finally {
+            setBackingUp(false);
+        }
     }
 
     async function handleSubmit(e) {
@@ -493,11 +508,13 @@ export default function Settings() {
 
                         type="button"
 
-                        onClick={() => settingsService.backup()}
+                        onClick={handleBackup}
+
+                        disabled={backingUp}
 
                     >
 
-                        Criar Backup
+                        {backingUp ? "A criar backup..." : "Criar Backup"}
 
                     </Button>
 
@@ -526,6 +543,8 @@ export default function Settings() {
                 </div>
 
             </form>
+
+            <ChangePassword />
 
         </>
 

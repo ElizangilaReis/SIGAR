@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import Button from '../../../components/common/Button/Button';
 import settingsService from '../../../services/settingsService';
+import ChangePassword from '../../../components/common/ChangePassword/ChangePassword';
 
 export default function Settings() {
 const [theme, setTheme] = useState(
@@ -143,10 +144,12 @@ return (
                 <h3>Notificações</h3>
 
                 <p>
-                    Em breve poderá definir como deseja receber notificações da plataforma.
+                    Recebe as notificações na plataforma (ícone do sino) e por correio electrónico, quando o envio está activo nas configurações da instituição.
                 </p>
             </div>
         </div>
+
+        <ChangePassword />
     </>
 );
 

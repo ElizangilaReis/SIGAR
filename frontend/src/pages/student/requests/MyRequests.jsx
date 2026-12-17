@@ -10,11 +10,15 @@ import Badge from "../../../components/common/Badge/Badge";
 import Button from "../../../components/common/Button/Button";
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function MyRequests(){
 
     const navigate = useNavigate();
 
     const [loading,setLoading]=useState(true);
+
+    // Paginação da tabela (10 registos por página).
+    const [page, setPage] = useState(1);
 
     const [requests,setRequests]=useState([]);
 
@@ -63,6 +67,11 @@ export default function MyRequests(){
             .includes(search.toLowerCase())
 
     );
+
+    const PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    const currentPage = Math.min(page, totalPages);
+    const pageItems = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
 
     return(
 
@@ -141,7 +150,7 @@ export default function MyRequests(){
 
                         ?
 
-                        filtered.map(request=>(
+                        pageItems.map(request=>(
 
                             <tr key={request.id}>
 
@@ -192,6 +201,12 @@ export default function MyRequests(){
                 </tbody>
 
             </Table>
+
+            <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setPage}
+            />
 
         </>
 

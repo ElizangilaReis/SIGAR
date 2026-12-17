@@ -5,7 +5,7 @@
 @section('content')
 
 <p>
-    A Secretaria Académica da <strong>Universidade Gregório Semedo</strong>
+    A Secretaria Académica da <strong>plataforma SIGAR</strong>
     certifica que o estudante
     <strong>{{ $studentName }}</strong>,
     inscrito sob o número
@@ -119,7 +119,7 @@
 
 <p style="margin-top:20px;">
     O presente Histórico Académico é emitido com base nos registos oficiais existentes
-    nesta Universidade e destina-se aos fins que o interessado julgar convenientes.
+    no SIGAR e destina-se aos fins que o interessado julgar convenientes.
 </p>
 
 @endsection

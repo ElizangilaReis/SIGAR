@@ -236,11 +236,9 @@
             </td>
 
             <td class="institution">
-                <h1>Universidade Gregório Semedo</h1>
-                <h2>Secretaria Académica</h2>
-                <p>Rua Principal, Luanda - Angola</p>
-                <p>Tel.: +244 900 000 000 | secretaria@ugs.ao</p>
-                <p>www.ugs.ao</p>
+                <h1>SIGAR</h1>
+                <h2>Plataforma Web de Autoatendimento Académico</h2>
+                <p>para Solicitação de Documentos e Pagamentos Digitais</p>
             </td>
 
             <td width="90"></td>
@@ -354,7 +352,7 @@
 
     <strong>SELO DIGITAL SIGAR</strong><br>
 
-    Documento emitido electronicamente pela Universidade Gregório Semedo.<br>
+    Documento emitido electronicamente pelo SIGAR.<br>
 
     Código: {{ $verificationCode ?? 'N/D' }}<br>
 
@@ -365,7 +363,6 @@
 
 <div class="bottom">
     Documento emitido electronicamente pelo SIGAR — Plataforma Web de Autoatendimento Académico |
-    Universidade Gregório Semedo |
     Validação:
     {{ $verificationUrl ?? 'https://sigar.ao/verificar/' . ($verificationCode ?? '') }}
 </div>

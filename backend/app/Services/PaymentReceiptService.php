@@ -20,7 +20,7 @@ class PaymentReceiptService
 
         $verificationCode = strtoupper(Str::random(10));
 
-        $verificationUrl = rtrim(config('app.url'), '/') .
+        $verificationUrl = rtrim(config('sigar.url_publica'), '/') .
             '/verificar-recibo/' .
             $verificationCode;
 

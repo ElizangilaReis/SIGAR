@@ -22,7 +22,7 @@ class StudentController extends Controller
             'success' => true,
 
             'data' => Student::with([
-                'user:id,name,email,bi,phone,gender,status',
+                'user:id,name,email,bi,phone,birth_date,gender,status',
                 'course:id,faculty_id,name',
                 'course.faculty:id,name'
             ])

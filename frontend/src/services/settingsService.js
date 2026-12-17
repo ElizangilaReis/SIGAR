@@ -49,8 +49,26 @@ async backup() {
     window.URL.revokeObjectURL(url);
 },
 
-applyTheme(theme) {
-    localStorage.setItem('theme', theme);
+/*
+ * Tema por utilizador: a escolha fica guardada para a conta com sessão
+ * iniciada (chave sigar_theme_<id>), e não para o navegador inteiro.
+ * Sem sessão (login, páginas públicas) usa-se sempre o tema claro.
+ */
+themeKey() {
+    try {
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        return user?.id ? `sigar_theme_${user.id}` : null;
+    } catch {
+        return null;
+    }
+},
+
+applyTheme(theme, { save = true } = {}) {
+    const key = this.themeKey();
+
+    if (save && key) {
+        localStorage.setItem(key, theme);
+    }
 
     let appliedTheme = theme;
 
@@ -73,10 +91,13 @@ applyTheme(theme) {
 },
 
 getCurrentTheme() {
-    return (
-        localStorage.getItem('theme') ||
-        'system'
-    );
+    const key = this.themeKey();
+    return (key && localStorage.getItem(key)) || 'light';
+},
+
+/* Aplica o tema da conta que acabou de entrar (ou o claro, sem sessão). */
+applyUserTheme() {
+    this.applyTheme(this.getCurrentTheme(), { save: false });
 },
 
 };

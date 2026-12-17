@@ -13,8 +13,12 @@ import Button from "../../../components/common/Button/Button";
 import "./Reports.css";
 import notify from "../../../utils/notify";
 
+import Pagination from "../../../components/common/Pagination/Pagination";
 export default function Reports() {
     const [loading, setLoading] = useState(true);
+
+    // Paginação da tabela (10 registos por página).
+    const [page, setPage] = useState(1);
 
     const [dashboard, setDashboard] = useState({
         pending_requests: 0,
@@ -127,6 +131,11 @@ export default function Reports() {
         return <Loading />;
     }
 
+    const PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(requests.length / PER_PAGE));
+    const currentPage = Math.min(page, totalPages);
+    const pageItems = requests.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE);
+
     return (
         <div className="employee-reports">
 
@@ -199,10 +208,10 @@ export default function Reports() {
                 <div className="reports-table-header">
 
                     <div>
-                        <h3>Últimos Pedidos</h3>
+                        <h3>Pedidos</h3>
 
                         <p>
-                            Pedidos recentes submetidos pelos estudantes.
+                            Pedidos submetidos pelos estudantes, do mais recente para o mais antigo.
                         </p>
                     </div>
 
@@ -226,9 +235,7 @@ export default function Reports() {
                             ]}
                         >
 
-                            {requests
-                                .slice(0, 10)
-                                .map(request => (
+                            {pageItems.map(request => (
 
                                     <tr key={request.id}>
 
@@ -267,6 +274,12 @@ export default function Reports() {
                                 ))}
 
                         </Table>
+
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            onPageChange={setPage}
+                        />
 
                     </div>
 
